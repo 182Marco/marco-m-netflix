@@ -255,6 +255,18 @@ const cinemaLines = (step) => {
           ...asArray(step.notes).map((note) => `- ${str(note)}`),
         ]
       : []),
+    // le query SQL realmente eseguite (mai quelle solo pianificate), come per db_query
+    ...(asArray(step.queries).length
+      ? [
+          `${str(labels.sql_executed)}:`,
+          ...asArray(step.queries).map((query) =>
+            words(
+              str(query.display_sql || query.sql),
+              query.detail ? `(${str(query.detail)})` : '',
+            ),
+          ),
+        ]
+      : []),
   ];
 };
 
