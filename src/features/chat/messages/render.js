@@ -223,6 +223,41 @@ const wikidataLines = (step) => {
   ];
 };
 
+// archivio locale (cinema_sql): nessuna richiesta di rete, quindi nessun `calls`; la riga di provenienza dei dati sta in `attributions`
+const cinemaLines = (step) => {
+  const labels = labelsOf(step);
+  const subject =
+    typeof step.subject === 'object' && step.subject ? step.subject : null;
+  const candidates = asArray(step.candidates);
+
+  return [
+    str(step.no_network) || str(labels.no_network),
+    words(
+      str(step.local),
+      step.operation_label ? `- ${str(step.operation_label)}` : '',
+    ),
+    words(
+      step.status_label,
+      subject ? `- ${str(subject.name)}` : '',
+      subject && subject.summary ? `(${str(subject.summary)})` : '',
+    ),
+    ...(step.reason ? [str(step.reason)] : []),
+    ...(step.counts ? [str(step.counts)] : []),
+    ...(candidates.length
+      ? [
+          `${str(labels.candidates)}:`,
+          ...candidates.map((item) => `- ${str(item.text || item)}`),
+        ]
+      : []),
+    ...(asArray(step.notes).length
+      ? [
+          `${str(labels.notes)}:`,
+          ...asArray(step.notes).map((note) => `- ${str(note)}`),
+        ]
+      : []),
+  ];
+};
+
 // link cliccabili: solo https (mai javascript: o http:), gli stessi che il backend ha costruito
 const isHttps = (url) => {
   try {
@@ -314,7 +349,25 @@ const wikidataLinks = (step) => {
   ];
 };
 
+// attribuzione dei dati dell'archivio locale: pagine pubbliche Wikipedia e Wikidata dell'entità (costruite dal backend) e le due licenze
+const cinemaLinks = (step) => {
+  const subject =
+    typeof step.subject === 'object' && step.subject ? step.subject : null;
+
+  return [
+    ...asArray(subject && subject.links).map((link) => ({
+      label: `${str(link.label)}: ${str(subject.name)}`,
+      url: str(link.url),
+    })),
+    ...asArray(step.licenses).map((license) => ({
+      label: str(license.name),
+      url: str(license.url),
+    })),
+  ];
+};
+
 const LINES = {
+  cinema_sql_calls: cinemaLines,
   tmdb_calls: tmdbLines,
   youtube_calls: youtubeLines,
   wikipedia_calls: wikipediaLines,
@@ -332,6 +385,7 @@ const LINES = {
 // con pagina della serie e licenza nei `links`) e la fonte Wikidata (CC0, con pagine e licenza nei `links`)
 // devono restare visibili
 const ATTRIBUTIONS = {
+  cinema_sql_calls: (step) => [str(step.source)],
   tmdb_calls: tmdbAttributions,
   youtube_calls: (step) => [str(step.source)],
   wikipedia_calls: (step) => [str(step.source)],
@@ -341,6 +395,7 @@ const ATTRIBUTIONS = {
 };
 
 const LINKS = {
+  cinema_sql_calls: cinemaLinks,
   wikipedia_calls: wikipediaLinks,
   tvmaze_calls: tvmazeLinks,
   wikidata_calls: wikidataLinks,
