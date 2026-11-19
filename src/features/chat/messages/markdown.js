@@ -32,27 +32,61 @@ const lineType = (line) => {
   return 'p';
 };
 
-// righe consecutive dello stesso tipo -> un blocco; riga vuota chiude il blocco
-const toBlocks = (lines) =>
-  lines
-    .reduce((blocks, line) => {
-      const type = lineType(line);
-      const last = blocks[blocks.length - 1];
+const INDENTED = /^(\s{2,}|\t)\S/;
+const isList = (type) => type === 'ul' || type === 'ol';
 
-      if (type === 'blank') return [...blocks, null];
-      if (last && last.type === type && type !== 'h') {
-        return [...blocks.slice(0, -1), { type, lines: [...last.lines, line] }];
-      }
-      return [...blocks, { type, lines: [line] }];
-    }, [])
-    .filter(Boolean);
+// righe consecutive dello stesso tipo -> un blocco; riga vuota chiude il blocco,
+// tranne nelle liste: voci separate da righe vuote restano nella stessa lista
+// e le righe indentate sotto una voce ne sono la continuazione
+const toBlocks = (lines) => {
+  const blocks = [];
+  let last = null;
+  let blank = false;
 
-const items = (lines, marker) =>
-  lines.map((line) => `<li>${inline(line.replace(marker, ''))}</li>`).join('');
+  lines.forEach((line) => {
+    const type = lineType(line);
+    if (type === 'blank') {
+      blank = true;
+      return;
+    }
+    if (isList(type) && last && last.type === type) {
+      last.items.push({ line, extra: [] });
+    } else if (
+      isList(last && last.type) &&
+      INDENTED.test(line) &&
+      !isList(type)
+    ) {
+      last.items[last.items.length - 1].extra.push(line.trim());
+    } else if (type === 'p' && last && last.type === 'p' && !blank) {
+      last.lines.push(line);
+    } else {
+      last = isList(type)
+        ? { type, items: [{ line, extra: [] }] }
+        : { type, lines: [line] };
+      blocks.push(last);
+    }
+    blank = false;
+  });
+  return blocks;
+};
+
+const items = (list, marker) =>
+  list
+    .map(({ line, extra }) => {
+      const parts = [line.replace(marker, ''), ...extra];
+      return `<li>${parts.map(inline).join('<br>')}</li>`;
+    })
+    .join('');
+
+const startAttr = (first) => {
+  const n = parseInt(first.match(/\d+/)[0], 10);
+  return n > 1 ? ` start="${n}"` : '';
+};
 
 const RENDER = {
-  ul: ({ lines }) => `<ul>${items(lines, BULLET)}</ul>`,
-  ol: ({ lines }) => `<ol>${items(lines, NUMBER)}</ol>`,
+  ul: ({ items: list }) => `<ul>${items(list, BULLET)}</ul>`,
+  ol: ({ items: list }) =>
+    `<ol${startAttr(list[0].line)}>${items(list, NUMBER)}</ol>`,
   h: ({ lines }) =>
     `<p><strong>${inline(lines[0].replace(HEADING, ''))}</strong></p>`,
   p: ({ lines }) => `<p>${lines.map(inline).join('<br>')}</p>`,
