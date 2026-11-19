@@ -60,8 +60,9 @@ const dbLines = (step) =>
 
 const fixed = (value) => (typeof value === 'number' ? value.toFixed(3) : '');
 
-// K largo: la similarity 0-1 tra parentesi. Rerank e K stretto: il punteggio del
-// reranker (`score`) e, tra parentesi, la similarity che il film aveva nel K largo.
+// Ogni numero ha la sua chiave. K largo: `similarity` (coseno 0-1). Rerank e K stretto:
+// `score` (del reranker; nel rerank e' la posizione inversa, nel K stretto la
+// similarity eventualmente penalizzata) e `similarity` che il film aveva nel K largo.
 const chunkLine = (chunk, step = {}) => {
   const isRetrieval = step.kind === 'retrieval';
   const similarity = isRetrieval ? chunk.score : chunk.similarity;
@@ -69,9 +70,9 @@ const chunkLine = (chunk, step = {}) => {
     chunk.title || chunk.id,
     chunk.year ? `(${str(chunk.year)})` : '',
     !isRetrieval && typeof chunk.score === 'number'
-      ? `· ${fixed(chunk.score)}`
+      ? `· score: ${fixed(chunk.score)}`
       : '',
-    typeof similarity === 'number' ? `(${fixed(similarity)})` : '',
+    typeof similarity === 'number' ? `similarity: ${fixed(similarity)}` : '',
   );
 };
 
@@ -378,8 +379,64 @@ const cinemaLinks = (step) => {
   ];
 };
 
+// ricerca nel catalogo delle serie TV (series_rag_search): nessuna richiesta a terzi, quindi nessun `calls`; la fonte sta in `attributions`,
+// le pagine pubbliche e la licenza nei `links`. Uno step arriva a ricerca finita: `status` e' ok, empty o error
+// le tre fasi (K largo, riordino, K stretto) arrivano sempre in `phases`: titolo, primi candidati e quanti altri non sono mostrati
+const seriesPhaseLines = (phase) => [
+  str(phase.title),
+  ...asArray(phase.items).map((item) =>
+    words(
+      `  ${item.n}.`,
+      str(item.label),
+      typeof item.score === 'number' ? `[${item.score.toFixed(2)}]` : '',
+      item.note ? `(${str(item.note)})` : '',
+    ),
+  ),
+  ...(phase.more ? [`  ${str(phase.more)}`] : []),
+];
+
+const seriesLines = (step) => {
+  const results = asArray(step.results);
+  const phases = asArray(step.phases);
+  const notes = asArray(step.notes);
+
+  return [
+    words(
+      str(step.search_label),
+      '-',
+      str(step.status_label),
+      step.elapsed ? `(${str(step.elapsed)})` : '',
+    ),
+    ...(step.engine_label ? [str(step.engine_label)] : []),
+    ...(step.reason ? [str(step.reason)] : []),
+    ...(phases.length
+      ? phases.flatMap(seriesPhaseLines)
+      : results.map((item) =>
+          words(
+            `${item.n}.`,
+            str(item.label),
+            item.note ? `- ${str(item.note)}` : '',
+          ),
+        )),
+    ...(notes.length
+      ? [`${str(step.notes_title)}:`, ...notes.map((note) => `- ${str(note)}`)]
+      : []),
+  ];
+};
+
+// pagine pubbliche di Wikipedia dei risultati (costruite dal backend) e licenza CC BY-SA del testo
+const seriesLinks = (step) => [
+  ...asArray(step.results)
+    .filter((item) => item.url)
+    .map((item) => ({ label: str(item.label), url: str(item.url) })),
+  ...(step.license_url
+    ? [{ label: str(step.license_name), url: str(step.license_url) }]
+    : []),
+];
+
 const LINES = {
   cinema_sql_calls: cinemaLines,
+  series_index: seriesLines,
   tmdb_calls: tmdbLines,
   youtube_calls: youtubeLines,
   wikipedia_calls: wikipediaLines,
@@ -398,6 +455,7 @@ const LINES = {
 // devono restare visibili
 const ATTRIBUTIONS = {
   cinema_sql_calls: (step) => [str(step.source)],
+  series_index: (step) => [str(step.source)],
   tmdb_calls: tmdbAttributions,
   youtube_calls: (step) => [str(step.source)],
   wikipedia_calls: (step) => [str(step.source)],
@@ -408,6 +466,7 @@ const ATTRIBUTIONS = {
 
 const LINKS = {
   cinema_sql_calls: cinemaLinks,
+  series_index: seriesLinks,
   wikipedia_calls: wikipediaLinks,
   tvmaze_calls: tvmazeLinks,
   wikidata_calls: wikidataLinks,
