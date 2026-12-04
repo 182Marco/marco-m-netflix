@@ -1,0 +1,55 @@
+name: docker
+
+# Builds the frontend image and checks that nginx serves the app and the single-page fallback. No secret: the VUE_APP_*
+# build arguments are left empty here, and the real values are only set in a deployment build.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**/*.md', 'docs/**']
+  pull_request:
+    branches: [main]
+    paths-ignore: ['**/*.md', 'docs/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend-image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build the frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: netflixscout-frontend:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Serve the image and check the app and the single-page fallback
+        run: |
+          docker run -d --name frontend -p 127.0.0.1:8080:80 netflixscout-frontend:ci
+          for i in $(seq 1 30); do
+            if curl -fsS -o /dev/null http://127.0.0.1:8080/; then break; fi
+            sleep 1
+          done
+          curl -fsS -o /dev/null http://127.0.0.1:8080/
+          curl -fsS -o /dev/null http://127.0.0.1:8080/some/route
+          curl -fsS http://127.0.0.1:8080/ | grep -q "<title>"
+          echo "frontend served ok"
+
+      - name: Stop the container
+        if: always()
+        run: docker rm -f frontend || true
