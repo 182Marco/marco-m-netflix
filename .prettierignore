@@ -2,3 +2,6 @@ dist/
 node_modules/
 coverage/
 *.min.js
+AGENTS.md
+README.md
+mappa.html
