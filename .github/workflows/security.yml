@@ -1,0 +1,43 @@
+name: security
+
+# npm audit of the runtime dependencies, as a report: the step is not blocking (decision D5). The Vue CLI 5 toolchain and a few
+# packages listed under "dependencies" carry most of the findings, and they never reach the shipped image (nginx serves the
+# static bundle). Dependabot opens the update pull requests.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**/*.md', 'docs/**']
+  pull_request:
+    branches: [main]
+    paths-ignore: ['**/*.md', 'docs/**']
+  schedule:
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  npm-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: npm audit (report only)
+        continue-on-error: true
+        run: npm audit --omit=dev --audit-level=high
