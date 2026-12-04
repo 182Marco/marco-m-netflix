@@ -40,8 +40,9 @@ From a title's detail page, users can view information such as the cover image a
 
 Open [`mappa.html`](./mappa.html) in a browser for a visual guide to the project:
 
-* **Flusso** tab — flow diagram of how the app works today and how it will work with the chat connected to the backend bot
-* **Cartelle e file** tab — a VS Code-style file tree; click any file or folder to read a plain-language explanation with examples
+* **Grafico concettuale** tab — how the frontend and the chat fit together, with the build and Docker files
+* **File e cartelle** tab — a VS Code-style file tree; click any file or folder to read a plain-language explanation with examples
+* **Link di avvio** tab — where each service answers in local and Docker mode, and the start, stop and check commands, each with a copy button
 
 ## For AI agents
 
@@ -125,7 +126,16 @@ Copy `.env.example` to `.env` and set:
 ```text
 VUE_APP_TMDB_API_KEY=<your TMDB API key>
 VUE_APP_TMDB_BASE_URL=https://api.themoviedb.org/3
+VUE_APP_CHAT_API_URL=http://localhost:8000
 ```
+
+| Variable | Used by | Read at | Default |
+| --- | --- | --- | --- |
+| `VUE_APP_TMDB_API_KEY` | `src/features/auth/api/tmdbApi.js`, `src/store/store.js` | build time | empty |
+| `VUE_APP_TMDB_BASE_URL` | same as above | build time | `https://api.themoviedb.org/3` |
+| `VUE_APP_CHAT_API_URL` | `src/features/chat/config.js` (address of the NetflixScout backend) | build time | `http://localhost:8000`; use `http://localhost:8010` with the Docker stack |
+
+All `VUE_APP_*` values are compiled into the JavaScript bundle, so they are public. A change needs a new build: restart `npm run serve`, run `npm run build` again, or run `docker compose up -d --build frontend`.
 
 ## Project Setup
 
@@ -137,13 +147,20 @@ npm install
 
 ### Development
 
-Start the development server with hot reload:
+Use Node 22 (see `.nvmrc`), then start the development server with hot reload:
 
 ```bash
+nvm use
 npm run serve
 ```
 
-The application will be available on the local development server.
+The application is served on `http://localhost:8080` (Vue CLI default). To use another port, for example when 8080 is taken:
+
+```bash
+npx vue-cli-service serve --port 8091
+```
+
+Stop the server with `Ctrl+C`. The chat needs the NetflixScout backend on the address in `VUE_APP_CHAT_API_URL` (default `http://localhost:8000`).
 
 ### Production Build
 
@@ -153,6 +170,26 @@ Compile and minify the application for production:
 npm run build
 ```
 
+### Docker
+
+The image builds the site with Node 22 and serves `dist/` with nginx on port 80. `VUE_APP_*` values are build arguments, so they are fixed inside the image.
+
+Stand-alone image (serves the site only, with the backend address you pass):
+
+```bash
+docker build -t netflixscout-frontend:standalone --build-arg VUE_APP_CHAT_API_URL=http://localhost:8010 .
+docker run --rm -p 8092:80 netflixscout-frontend:standalone
+```
+
+Recommended: the frontend as the third service of the NetflixScout stack. From the `NetflixScout` repository (next to this one), `docker compose up -d --build` builds this repository as service `frontend` on `http://localhost:8080`, with the values taken from NetflixScout's `.env`.
+
+```bash
+docker compose ps                        # from NetflixScout: frontend must be Up
+docker compose logs -f frontend          # from NetflixScout: nginx access and error log
+docker compose up -d --build frontend    # from NetflixScout: after code or VUE_APP_* changes
+docker compose stop frontend             # from NetflixScout: stop, keep the image
+```
+
 ### Lint
 
 Run ESLint on the application source code:
@@ -160,6 +197,10 @@ Run ESLint on the application source code:
 ```bash
 npm run lint
 ```
+
+## Deployment and Node versions
+
+Two workflows still declare Node 16: `netlify.toml` (`node_version = "16"`) and `deploy.yml` (GitHub Pages, `node-version: 16`). They do not match `.nvmrc` (Node 22). They were not changed here; align them when you deploy again.
 
 ## Project Structure
 

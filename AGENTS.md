@@ -15,6 +15,8 @@ A front-end-only Netflix clone (Vue 3 + Vuex 4, Vue CLI) that reads data from th
 | `npm run build` | Production build into `dist/` |
 | `npm run lint` | ESLint on `src` |
 | `npm run format` / `format:check` | Prettier write / check |
+| `docker build -t netflixscout-frontend:standalone --build-arg VUE_APP_CHAT_API_URL=http://localhost:8010 .` | Stand-alone image (nginx on port 80) |
+| `docker compose up -d --build frontend` (from `../NetflixScout`) | Rebuild the frontend service after code or `VUE_APP_*` changes |
 
 There is no test suite. Verify changes with `npm run lint` and `npm run build`, and by running the app when UI is touched.
 
@@ -26,9 +28,9 @@ Copy `.env.example` to `.env` and fill in:
 
 - `VUE_APP_TMDB_API_KEY` — TMDB API key
 - `VUE_APP_TMDB_BASE_URL` — defaults to `https://api.themoviedb.org/3`
-- `VUE_APP_CHAT_API_URL` — NetflixScout backend, defaults to `http://localhost:8000` (run it with a single worker; CORS allows `localhost:8080`)
+- `VUE_APP_CHAT_API_URL` — NetflixScout backend, defaults to `http://localhost:8000` (use `http://localhost:8010` with the Docker stack; run it with a single worker; CORS allows `localhost:8080`)
 
-Never commit `.env` or real keys. Variables must start with `VUE_APP_` to reach the browser (Vue CLI rule). The bot backend URL is `VUE_APP_CHAT_API_URL` (defaults to `http://localhost:8000`).
+Never commit `.env` or real keys. `VUE_APP_*` values are read at build time and are compiled into the public bundle: a change needs a rebuild (`npm run serve` restart, `npm run build`, or `docker compose up -d --build frontend`). Variables must start with `VUE_APP_` to reach the browser (Vue CLI rule). The bot backend URL is `VUE_APP_CHAT_API_URL` (defaults to `http://localhost:8000`).
 
 ## Architecture
 
