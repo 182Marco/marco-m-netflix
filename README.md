@@ -237,6 +237,16 @@ The project uses Vue CLI for its development and build configuration.
 
 For additional Vue CLI configuration information, see the [Vue CLI documentation](https://cli.vuejs.org/config/).
 
+## Continuous integration (GitHub Actions)
+
+The workflows are in `.github/workflows/`, on every push and pull request to `main`:
+
+- `ci.yml`: `npm run lint`, `npm run format:check` and `npm run build` on Node 22 (from `.nvmrc`).
+- `docker.yml`: builds the nginx image and checks that it serves `/` and a single-page route.
+- `security.yml`: `npm audit` on the runtime dependencies, as a report only (it does not block).
+
+`dist/` is committed and rebuilt by `npm run build`: CI checks that the build succeeds, not that `dist/` matches. The `VUE_APP_*` values end up in the bundle, so they are public: the workflows pass empty values.
+
 ## License
 
 This project is a personal learning and reproduction project inspired by the Netflix user interface. Netflix and its associated trademarks, logos and content belong to their respective owners.
