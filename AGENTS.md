@@ -14,6 +14,7 @@ A front-end-only Netflix clone (Vue 3 + Vuex 4, Vue CLI) that reads data from th
 | `npm run serve` | Dev server with hot reload |
 | `npm run build` | Production build into `dist/` |
 | `npm run lint` | ESLint on `src` |
+| `npm run check:dist` | Checks the production build in `dist/`: base path `/marco-m-netflix/`, no root-absolute asset links, backend URL HTTPS, no TMDb key in the bundle (`node scripts/check-dist.mjs dist --base /marco-m-netflix/ --api URL`) |
 | `npm run format` / `format:check` | Prettier write / check |
 | `docker build -t netflixscout-frontend:standalone --build-arg VUE_APP_CHAT_API_URL=http://localhost:8010 .` | Stand-alone image (nginx on port 80) |
 | `docker compose up -d --build frontend` (from `../NetflixScout`) | Rebuild the frontend service after code or `VUE_APP_*` changes |
@@ -26,8 +27,7 @@ Before running any npm script, check `node -v` is 22 (the shell may default to 1
 
 Copy `.env.example` to `.env` and fill in:
 
-- `VUE_APP_TMDB_API_KEY` — TMDB API key
-- `VUE_APP_TMDB_BASE_URL` — defaults to `https://api.themoviedb.org/3`
+- The TMDb key is **not** a frontend variable: the browser calls the backend proxy (`GET /tmdb/...`), and the key stays on the server.
 - `VUE_APP_CHAT_API_URL` — NetflixScout backend, defaults to `http://localhost:8000` (use `http://localhost:8010` with the Docker stack; run it with a single worker; CORS allows `localhost:8080`)
 
 Never commit `.env` or real keys. `VUE_APP_*` values are read at build time and are compiled into the public bundle: a change needs a rebuild (`npm run serve` restart, `npm run build`, or `docker compose up -d --build frontend`). Variables must start with `VUE_APP_` to reach the browser (Vue CLI rule). The bot backend URL is `VUE_APP_CHAT_API_URL` (defaults to `http://localhost:8000`).

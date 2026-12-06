@@ -200,7 +200,7 @@ npm run lint
 
 ## Deployment and Node versions
 
-Two workflows still declare Node 16: `netlify.toml` (`node_version = "16"`) and `deploy.yml` (GitHub Pages, `node-version: 16`). They do not match `.nvmrc` (Node 22). They were not changed here; align them when you deploy again.
+GitHub Pages is published by `.github/workflows/pages.yml` on Node 22, which matches `.nvmrc`. `netlify.toml` still declares Node 16 (`node_version = "16"`) and was not changed: it is not used for the Pages deployment.
 
 ## Project Structure
 
