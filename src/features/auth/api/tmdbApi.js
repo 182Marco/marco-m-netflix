@@ -1,16 +1,17 @@
 import axios from 'axios';
+import { BASE_URL as CHAT_API_URL } from '@/features/chat/config';
 
-const API_KEY = process.env.VUE_APP_TMDB_API_KEY || '';
-const BASE_URL =
-  process.env.VUE_APP_TMDB_BASE_URL || 'https://api.themoviedb.org/3';
+// Le chiamate a TMDb passano dal backend (GET /tmdb/...): la chiave resta sul server e non
+// finisce nel bundle JavaScript. Il backend accetta solo gli endpoint e i parametri usati qui.
+const PROXY_URL = `${CHAT_API_URL}/tmdb`;
 
 const FALLBACK_LANGUAGE = 'en-US';
 
+const tmdb = (path, params) => axios.get(`${PROXY_URL}/${path}`, { params });
+
 export const getPopularTrends = async (type, language = FALLBACK_LANGUAGE) => {
   try {
-    return axios.get(
-      `${BASE_URL}/${type}/popular?api_key=${API_KEY}&language=${language}&page=1`,
-    );
+    return await tmdb(`${type}/popular`, { language, page: 1 });
   } catch (error) {
     console.error('getPopularTrends error:', error);
     throw error;
@@ -18,9 +19,7 @@ export const getPopularTrends = async (type, language = FALLBACK_LANGUAGE) => {
 };
 
 export const getTrending = async (type, language = FALLBACK_LANGUAGE) =>
-  axios.get(
-    `${BASE_URL}/trending/${type}/day?api_key=${API_KEY}&language=${language}&page=1`,
-  );
+  tmdb(`trending/${type}/day`, { language, page: 1 });
 
 // genres: id separati da "|" (OR) o ","(AND), come vuole TMDB
 export const discoverByGenre = async ({
@@ -28,20 +27,20 @@ export const discoverByGenre = async ({
   genres,
   language = FALLBACK_LANGUAGE,
 }) =>
-  axios.get(
-    `${BASE_URL}/discover/${type}?api_key=${API_KEY}&language=${language}&with_genres=${genres}&sort_by=popularity.desc&page=1`,
-  );
+  tmdb(`discover/${type}`, {
+    language,
+    with_genres: genres,
+    sort_by: 'popularity.desc',
+    page: 1,
+  });
 
 export const getTrailerVideos = async ({
   id,
   isMovie,
   language = FALLBACK_LANGUAGE,
 }) => {
-  const endpoint = isMovie ? '/movie' : '/tv';
-  const get = (lang) =>
-    axios.get(
-      `${BASE_URL}${endpoint}/${id}/videos?api_key=${API_KEY}&language=${lang}`,
-    );
+  const endpoint = isMovie ? 'movie' : 'tv';
+  const get = (lang) => tmdb(`${endpoint}/${id}/videos`, { language: lang });
 
   try {
     const response = await get(language);
@@ -60,9 +59,7 @@ export const getTrailerVideos = async ({
 
 export const searchMovies = async ({ query, language }) => {
   try {
-    return axios.get(
-      `${BASE_URL}/search/movie?api_key=${API_KEY}&query=${query}&language=${language}`,
-    );
+    return await tmdb('search/movie', { query, language });
   } catch (error) {
     console.error('searchMovies error:', error);
     throw error;
@@ -71,9 +68,7 @@ export const searchMovies = async ({ query, language }) => {
 
 export const searchSeries = async ({ query, language }) => {
   try {
-    return axios.get(
-      `${BASE_URL}/search/tv?api_key=${API_KEY}&query=${query}&language=${language}`,
-    );
+    return await tmdb('search/tv', { query, language });
   } catch (error) {
     console.error('searchSeries error:', error);
     throw error;

@@ -49,10 +49,7 @@ const store = createStore({
     // array film e serie preferiti
     favouriteMovies: [],
     favouriteSeries: [],
-    // dati api
-    apikey: process.env.VUE_APP_TMDB_API_KEY || '',
-    basicUrl:
-      process.env.VUE_APP_TMDB_BASE_URL || 'https://api.themoviedb.org/3',
+    // dati api (TMDb passa dal backend: vedi features/auth/api/tmdbApi.js)
     apiMv: '/movie',
     apiTv: '/tv',
   },

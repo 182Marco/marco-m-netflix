@@ -6,8 +6,6 @@ COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
 ARG VUE_APP_CHAT_API_URL
-ARG VUE_APP_TMDB_API_KEY
-ARG VUE_APP_TMDB_BASE_URL
 RUN npm run build
 
 FROM nginx:1.27-alpine
