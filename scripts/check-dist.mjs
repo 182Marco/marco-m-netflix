@@ -27,19 +27,37 @@ const walk = (path) =>
 
 const files = walk(dir);
 const text = (file) => readFileSync(file, 'utf8');
-const html = files.filter((f) => f.endsWith('index.html')).map(text).join('\n');
+const html = files
+  .filter((f) => f.endsWith('index.html'))
+  .map(text)
+  .join('\n');
 const code = files
   .filter((f) => ['.js', '.css', '.html'].includes(extname(f)))
   .map(text)
   .join('\n');
 
 check(html.length > 0, 'index.html mancante in ' + dir);
-check(html.includes(`${base}js/`) || html.includes(`${base}css/`), `gli asset non usano il base path ${base}`);
-check(!/(src|href)="\/(js|css|img|favicon)/.test(html), 'riferimenti assoluti alla radice trovati in index.html');
-check(!/api_key=|VUE_APP_TMDB|TMDB_API_KEY/i.test(code), 'chiave o nome della chiave TMDb nel bundle');
-check(!code.includes('localhost:8000'), 'URL di sviluppo (localhost:8000) nel bundle di produzione');
+check(
+  html.includes(`${base}js/`) || html.includes(`${base}css/`),
+  `gli asset non usano il base path ${base}`,
+);
+check(
+  !/(src|href)="\/(js|css|img|favicon)/.test(html),
+  'riferimenti assoluti alla radice trovati in index.html',
+);
+check(
+  !/api_key=|VUE_APP_TMDB|TMDB_API_KEY/i.test(code),
+  'chiave o nome della chiave TMDb nel bundle',
+);
+check(
+  !code.includes('localhost:8000'),
+  'URL di sviluppo (localhost:8000) nel bundle di produzione',
+);
 if (api) {
-  check(api.startsWith('https://'), '--api deve essere HTTPS (contenuto misto da GitHub Pages)');
+  check(
+    api.startsWith('https://'),
+    '--api deve essere HTTPS (contenuto misto da GitHub Pages)',
+  );
   check(code.includes(api), 'URL del backend non presente nel bundle');
 }
 
@@ -48,4 +66,8 @@ if (failures.length) {
   for (const f of failures) console.error(' - ' + f);
   process.exit(1);
 }
-console.log(`check-dist: OK (${files.length} file in ${dir}, base ${base}${api ? ', API ' + api : ''})`);
+console.log(
+  `check-dist: OK (${files.length} file in ${dir}, base ${base}${
+    api ? ', API ' + api : ''
+  })`,
+);

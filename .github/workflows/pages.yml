@@ -6,8 +6,8 @@ name: GitHub Pages
 #
 # Richiede, una volta sola, nelle impostazioni del repository:
 #   Settings -> Pages -> Build and deployment -> Source: GitHub Actions
-# e la variabile (non segreta) VUE_APP_CHAT_API_URL = URL HTTPS del backend, senza / finale.
-# Senza variabile, o con un URL non HTTPS, la pipeline si ferma prima di pubblicare.
+# Facoltativo: la variabile (non segreta) VUE_APP_CHAT_API_URL sostituisce l'URL predefinito del backend
+# (senza / finale, HTTPS). Un URL non HTTPS blocca la pipeline prima della pubblicazione.
 
 on:
   push:
@@ -16,6 +16,11 @@ on:
 
 permissions:
   contents: read
+
+# Backend pubblico (HTTPS, Let's Encrypt via Caddy sul server, hostname gratuito sslip.io).
+# La variabile del repository, se impostata, ha la precedenza su questo valore predefinito.
+env:
+  CHAT_API_URL_DEFAULT: https://37-27-199-103.sslip.io/api
 
 concurrency:
   group: pages
@@ -43,7 +48,7 @@ jobs:
 
       - name: Check the chat API URL
         env:
-          CHAT_API_URL: ${{ vars.VUE_APP_CHAT_API_URL }}
+          CHAT_API_URL: ${{ vars.VUE_APP_CHAT_API_URL || env.CHAT_API_URL_DEFAULT }}
         run: |
           if [ -z "$CHAT_API_URL" ]; then
             echo "::error::La variabile VUE_APP_CHAT_API_URL non è impostata nel repository."
@@ -59,13 +64,13 @@ jobs:
 
       - name: Build (production, base path /marco-m-netflix/)
         env:
-          VUE_APP_CHAT_API_URL: ${{ vars.VUE_APP_CHAT_API_URL }}
+          VUE_APP_CHAT_API_URL: ${{ vars.VUE_APP_CHAT_API_URL || env.CHAT_API_URL_DEFAULT }}
           NODE_ENV: production
         run: npx vue-cli-service build
 
       - name: Check the build
         env:
-          CHAT_API_URL: ${{ vars.VUE_APP_CHAT_API_URL }}
+          CHAT_API_URL: ${{ vars.VUE_APP_CHAT_API_URL || env.CHAT_API_URL_DEFAULT }}
         run: node scripts/check-dist.mjs dist --base /marco-m-netflix/ --api "$CHAT_API_URL"
 
       - uses: actions/upload-pages-artifact@v3
