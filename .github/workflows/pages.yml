@@ -1,0 +1,87 @@
+name: GitHub Pages
+
+# Pubblica il frontend su https://182marco.github.io/marco-m-netflix/ solo dopo che
+# lint, formattazione e controlli del build sono passati. Un solo percorso di pubblicazione
+# (il ramo gh-pages e lo script `deploy` sono stati rimossi).
+#
+# Richiede, una volta sola, nelle impostazioni del repository:
+#   Settings -> Pages -> Build and deployment -> Source: GitHub Actions
+# e la variabile (non segreta) VUE_APP_CHAT_API_URL = URL HTTPS del backend, senza / finale.
+# Senza variabile, o con un URL non HTTPS, la pipeline si ferma prima di pubblicare.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Formatting
+        run: npm run format:check
+
+      - name: Check the chat API URL
+        env:
+          CHAT_API_URL: ${{ vars.VUE_APP_CHAT_API_URL }}
+        run: |
+          if [ -z "$CHAT_API_URL" ]; then
+            echo "::error::La variabile VUE_APP_CHAT_API_URL non è impostata nel repository."
+            exit 1
+          fi
+          case "$CHAT_API_URL" in
+            https://*) ;;
+            *) echo "::error::VUE_APP_CHAT_API_URL deve essere HTTPS (GitHub Pages blocca il contenuto misto)."; exit 1 ;;
+          esac
+          case "$CHAT_API_URL" in
+            */) echo "::error::VUE_APP_CHAT_API_URL non deve terminare con /."; exit 1 ;;
+          esac
+
+      - name: Build (production, base path /marco-m-netflix/)
+        env:
+          VUE_APP_CHAT_API_URL: ${{ vars.VUE_APP_CHAT_API_URL }}
+          NODE_ENV: production
+        run: npx vue-cli-service build
+
+      - name: Check the build
+        env:
+          CHAT_API_URL: ${{ vars.VUE_APP_CHAT_API_URL }}
+        run: node scripts/check-dist.mjs dist --base /marco-m-netflix/ --api "$CHAT_API_URL"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: test-and-build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

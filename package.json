@@ -1,13 +1,13 @@
 {
-  "homepage": "https://182Marco.github.io/182Marco/marco-m-netflix/",
+  "homepage": "https://182marco.github.io/marco-m-netflix/",
   "name": "netflix",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "serve": "vue-cli-service serve",
     "build": "vue-cli-service build",
+    "check:dist": "node scripts/check-dist.mjs",
     "lint": "eslint --ext .js,.vue src locales",
-    "deploy": "gh-pages -d dist",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
