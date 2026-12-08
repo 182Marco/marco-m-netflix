@@ -52,13 +52,14 @@ export default {
           key,
           label: this.$t(`home.navLabels.${key}`),
         })),
-        { key: 'myList', label: this.$t('nav.myList') },
+        // la voce compare solo quando c'e' almeno un preferito
+        ...(this.hasFavourites
+          ? [{ key: 'myList', label: this.$t('nav.myList') }]
+          : []),
       ];
     },
-    isMyListEmpty() {
-      return (
-        this.favouriteMovies.length === 0 && this.favouriteSeries.length === 0
-      );
+    hasFavourites() {
+      return this.favouriteMovies.length > 0 || this.favouriteSeries.length > 0;
     },
     ...mapState([
       'favouriteMovies',
@@ -120,7 +121,7 @@ export default {
 
       window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
     },
-    // scorre in fondo fino alla lista dei preferiti (anche se vuota)
+    // scorre fino alla sezione dei preferiti (esiste solo se ce ne sono)
     scrollToMyList() {
       const el = this.$refs.myList;
 

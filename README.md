@@ -14,7 +14,7 @@ The project reproduces the main browsing experience of a streaming platform, inc
 * Interface language selector (EN / IT / ES / DE / FR, with SVG flags): every UI text switches language and the TMDB calls (popular lists, search, trailers) use the matching `language` tag
 * Card preview with poster, star rating (1-5), synopsis, release date and original language flag
 * Trailer playback (YouTube embed) with a large, always-visible round close button (top right) so it is obvious the trailer can be closed, even after YouTube goes fullscreen
-* Favourites lists for movies and series (add / remove from the card); while empty, **My List** shows a dashed placeholder with a hint
+* Favourites lists for movies and series (add / remove from the card); **My List** appears in the header and on the page only once there is at least one favourite
 * Working navbar links: Home, TV Series, Movies, New & Popular and My List scroll smoothly to their section (the list title stops 15px under the fixed header); clicking the logo scrolls back to the top
 * Bell menu in the navbar (`NotificationMenu`): opens on hover, has a red "1" badge until first opened, and the message about the new AI bot opens the chat directly
 * Header that changes colour on scroll
@@ -208,7 +208,7 @@ The application follows a component-based Vue architecture. Each component lives
 
 * `src/main.js` — Vue application bootstrap
 * `src/features/home/` — Home rows config (`sections.js`: TMDB calls per row, which rows load immediately, header links) and the movie+tv merge
-* `src/App/` — root component: renders the Home rows (7 mixed movie/TV rows, only Trending and Popular load at start), opens/closes the chat, handles the navbar links (smooth scroll to each list) and the empty "My List" placeholder
+* `src/App/` — root component: renders the Home rows (7 mixed movie/TV rows, only Trending and Popular load at start), opens/closes the chat, handles the navbar links (smooth scroll to each list) and the My List section (shown only when there are favourites)
 * `src/components/` — UI components (`Card`, `List`, `HeaderComp`, `NavbarLeft`, `NavbarRight`, `HomeSection` (Home row: IntersectionObserver, lazy fetch), `PromoMovie`, `VideoComp`, `LanguageSelector`, `NotificationMenu`, `CloseXButton`, `AppToggle` (fixed circle bottom-left: toggles Home and chat), and the chat: `ChatModal`, `ChatModalHeader`, `SettingsDrawer`, `SettingsForm`, `MovieResultsPanel`, `VideoResultTile`)
 * `locales/` — all UI texts in one object (`texts.js`: categories × `en`/`it`/`es`/`de`/`fr`) and the supported-languages list; imported through the `@locales` alias. Use `$t('category.key')` in components; never hardcode visible strings
 * `src/store/` — Vuex state (search, favourites, language code, navbar colour; getters `t` and `tmdbLanguage`) the `home` module (`modules/home.js`, per-row cache) and the `chat` module (`modules/chat.js`)

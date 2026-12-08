@@ -180,20 +180,6 @@ export const TEXTS = {
       de: 'Deine Lieblingsserien',
       fr: 'Votre liste de séries favorites',
     },
-    favEmpty: {
-      en: 'Your favourite list is still empty',
-      it: 'La tua lista dei preferiti è ancora vuota',
-      es: 'Tu lista de favoritos todavía está vacía',
-      de: 'Deine Favoritenliste ist noch leer',
-      fr: 'Votre liste de favoris est encore vide',
-    },
-    favEmptyHint: {
-      en: 'Tap the + on a title to save it here',
-      it: 'Premi il + su un titolo per salvarlo qui',
-      es: 'Pulsa el + en un título para guardarlo aquí',
-      de: 'Tippe bei einem Titel auf das +, um ihn hier zu speichern',
-      fr: 'Appuyez sur le + d’un titre pour l’ajouter ici',
-    },
   },
 
   header: {
