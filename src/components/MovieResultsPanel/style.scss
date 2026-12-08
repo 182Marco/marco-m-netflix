@@ -2,11 +2,17 @@
 @import '@/scss/reset';
 @import '@/scss/mixins';
 
-// Height follows the content. No transform/filter on the ancestors of the
-// cards: the full-screen card preview is position: fixed.
+// Height follows the content, but it can give room back to the chat: on a
+// short viewport (mobile keyboard open) the window shrinks and scrolls inside,
+// instead of pushing the toggle out of the scrollable .chat-main.
+// No transform/filter on the ancestors of the cards: the full-screen card
+// preview is position: fixed.
 .movie-results {
   position: relative;
-  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 0;
   padding: 0; // App/style.scss gives every <section> a horizontal padding
   border-top: 1px solid rgba(63, 68, 75, 0.9);
   background-color: #18232e;
@@ -14,6 +20,7 @@
 
 .results-toggle {
   @include flex(row, flex-start, center);
+  flex: 0 0 auto;
   gap: 8px;
   width: 100%;
   height: 40px;
@@ -71,6 +78,8 @@
 }
 
 .results-window {
+  flex: 0 1 auto;
+  min-height: 0;
   max-height: 50vh;
   overflow-x: hidden;
   overflow-y: auto;
