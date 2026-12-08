@@ -89,4 +89,29 @@
     @include chat-btn();
     line-height: 1;
   }
+
+  // sottolineatura sotto il testo, come le schede del menu (chat-menu-tab):
+  // su hover in tutti i pulsanti dell'header; "menu" la tiene anche quando e' aperto.
+  // Gli altri due (nuova chat, chiudi) hanno effetto immediato: nessuno stato attivo.
+  .nav-right button {
+    position: relative;
+    padding-bottom: 4px;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      border-radius: 2px;
+      background-color: transparent;
+      transition: background-color 0.2s ease-in-out;
+    }
+
+    &:hover::after,
+    &.is-open::after {
+      background-color: $chat-assistant-bg;
+    }
+  }
 }

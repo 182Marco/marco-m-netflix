@@ -26,7 +26,8 @@ export default {
   data() {
     return {
       currentMessage: '',
-      isMenuOpen: false,
+      // la chat si apre sempre con il menu aperto (ChatModal si rimonta a ogni apertura)
+      isMenuOpen: true,
       // ogni apertura del menu parte dalla scheda "vecchie chat"
       menuTab: 'history',
       maxMessageChars: MAX_MESSAGE_CHARS,
@@ -73,6 +74,9 @@ export default {
 
   mounted() {
     this.syncScrollAfterRender();
+    if (this.isMenuOpen) {
+      this.loadArchive();
+    }
     if (typeof window !== 'undefined' && window.matchMedia) {
       this.mobileQuery = window.matchMedia('(max-width: 700px)');
       this.isMobile = this.mobileQuery.matches;

@@ -11,6 +11,7 @@
       <button
         type="button"
         class="menu-btn"
+        :class="{ 'is-open': menuOpen }"
         :aria-label="menuOpen ? $t('chat.closeMenu') : $t('chat.openMenu')"
         :aria-pressed="menuOpen ? 'true' : 'false'"
         @click="$emit('toggle-menu')"
