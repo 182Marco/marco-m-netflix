@@ -109,9 +109,15 @@
       transition: background-color 0.2s ease-in-out;
     }
 
-    &:hover::after,
     &.is-open::after {
       background-color: $chat-assistant-bg;
+    }
+
+    // solo con un puntatore vero: su touch un tap lascia il pulsante in hover e la barra resterebbe accesa
+    @media (hover: hover) {
+      &:hover::after {
+        background-color: $chat-assistant-bg;
+      }
     }
   }
 }
