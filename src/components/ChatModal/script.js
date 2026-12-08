@@ -11,6 +11,14 @@ import { levelIcon } from '@/features/chat/messages/render';
 // distance from the bottom under which new content keeps the chat pinned
 const STICK_THRESHOLD = 80;
 
+// sotto questa larghezza il menu copre tutta la chat: parte chiuso
+const MOBILE_QUERY = '(max-width: 700px)';
+
+const isMobileViewport = () =>
+  typeof window !== 'undefined' &&
+  Boolean(window.matchMedia) &&
+  window.matchMedia(MOBILE_QUERY).matches;
+
 export default {
   name: 'ChatModal',
   emits: ['close'],
@@ -26,8 +34,8 @@ export default {
   data() {
     return {
       currentMessage: '',
-      // la chat si apre sempre con il menu aperto (ChatModal si rimonta a ogni apertura)
-      isMenuOpen: true,
+      // la chat si apre con il menu aperto, tranne su mobile (ChatModal si rimonta a ogni apertura)
+      isMenuOpen: !isMobileViewport(),
       // ogni apertura del menu parte dalla scheda "vecchie chat"
       menuTab: 'history',
       maxMessageChars: MAX_MESSAGE_CHARS,
@@ -78,7 +86,7 @@ export default {
       this.loadArchive();
     }
     if (typeof window !== 'undefined' && window.matchMedia) {
-      this.mobileQuery = window.matchMedia('(max-width: 700px)');
+      this.mobileQuery = window.matchMedia(MOBILE_QUERY);
       this.isMobile = this.mobileQuery.matches;
       this.mobileQuery.addEventListener('change', this.onMobileChange);
     }
