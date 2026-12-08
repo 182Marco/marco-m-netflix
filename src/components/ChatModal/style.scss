@@ -3,8 +3,6 @@
 @import '@/scss/mixins';
 
 .chat-modal {
-  // altezza stimata del menu di sistema del telefono (solo mobile)
-  --chat-mobile-menu: 56px;
   position: fixed;
   top: 0;
   left: 0;
@@ -214,16 +212,14 @@
     height: 100dvh;
   }
 
-  // il menu di sistema del telefono (barra gesti / toolbar browser) copre il fondo:
-  // la riga input sale di --chat-mobile-menu piu' il safe-area, cosi' resta sopra
+  // la riga input e' allineata al cerchio AppToggle (bottom 14px, 60px):
+  // stesso centro verticale, e il safe-area resta sopra la barra del telefono
   .chat-input-fixed {
     height: auto;
-    padding-bottom: calc(
-      var(--chat-mobile-menu) + env(safe-area-inset-bottom, 0px)
-    );
+    padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
 
     .chat-input-wrap {
-      height: 88px;
+      height: 60px;
     }
   }
 
