@@ -6,16 +6,20 @@
         src="@/assets/img/brand.svg"
         :alt="$t('header.logoAlt')"
       />
-      <img
-        class="mobile"
-        src="@/assets/img/netflix.avif"
-        :alt="$t('header.logoAlt')"
-      />
+      <Transition name="logo-fade">
+        <img
+          v-show="!searchOpen"
+          class="mobile"
+          src="@/assets/img/netflix.avif"
+          :alt="$t('header.logoAlt')"
+        />
+      </Transition>
       <slot></slot>
     </div>
     <NavbarRight
       @open-ai-chat="$emit('open-ai-chat')"
       @search-focus="$emit('search-focus')"
+      @search-toggle="searchOpen = $event"
     />
   </div>
 </header>

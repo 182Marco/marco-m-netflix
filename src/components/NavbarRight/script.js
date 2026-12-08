@@ -5,7 +5,7 @@ import NotificationMenu from '@/components/NotificationMenu';
 
 export default {
   name: 'NavbarRight',
-  emits: ['open-ai-chat', 'search-focus'],
+  emits: ['open-ai-chat', 'search-focus', 'search-toggle'],
   components: {
     LanguageSelector,
     NotificationMenu,
@@ -52,6 +52,7 @@ export default {
     ...mapActions(['changeColNav']),
     putFocus() {
       this.showSearch = !this.showSearch;
+      this.$emit('search-toggle', this.showSearch);
       setTimeout(() => this.$refs.input.focus(), 10);
     },
     // con una ricerca attiva, focus e digitazione riportano ai risultati

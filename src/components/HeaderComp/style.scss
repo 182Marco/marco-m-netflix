@@ -31,6 +31,17 @@
   }
 }
 
+/* N del logo mobile: sfuma insieme al fade della lente (0.2s) */
+.logo-fade-enter-active,
+.logo-fade-leave-active {
+  transition: opacity 0.2s ease-out;
+}
+
+.logo-fade-enter-from,
+.logo-fade-leave-to {
+  opacity: 0;
+}
+
 header {
   position: fixed;
   top: 0;

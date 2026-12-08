@@ -11,7 +11,8 @@ export default {
     NavbarRight,
   },
   data() {
-    return {};
+    // lente aperta: su mobile la N del logo sparisce per non sovrapporsi all'input
+    return { searchOpen: false };
   },
   mounted() {
     window.addEventListener('scroll', this.handleScroll);
