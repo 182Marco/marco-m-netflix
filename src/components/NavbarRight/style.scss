@@ -87,7 +87,11 @@ ul {
           color: $white;
           border-radius: 5px;
           @media (max-width: 500px) {
-            width: 169px;
+            // su mobile la larghezza segue lo schermo: il padding destro
+            // lascia spazio solo alla lingua e alla X, quello sinistro all'icona IA
+            width: 60vw;
+            max-width: 230px;
+            padding: 0 120px 0 38px;
           }
           &:focus {
             border: none;
