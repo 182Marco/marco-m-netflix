@@ -10,14 +10,12 @@
     <div class="nav-right">
       <button
         type="button"
-        class="settings-btn"
-        :aria-label="
-          settingsOpen ? $t('chat.closeSettings') : $t('chat.openSettings')
-        "
-        :aria-pressed="settingsOpen ? 'true' : 'false'"
-        @click="$emit('toggle-settings')"
+        class="menu-btn"
+        :aria-label="menuOpen ? $t('chat.closeMenu') : $t('chat.openMenu')"
+        :aria-pressed="menuOpen ? 'true' : 'false'"
+        @click="$emit('toggle-menu')"
       >
-        {{ $t('chat.settings') }}
+        {{ $t('chat.menu') }}
       </button>
       <button type="button" @click="$emit('reset-chat')">
         {{ $t('chat.newChat') }}

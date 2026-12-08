@@ -1,0 +1,63 @@
+<transition name="chat-menu-slide">
+  <aside
+    v-if="open"
+    class="chat-menu-drawer"
+    role="dialog"
+    :aria-label="$t('menu.drawer')"
+  >
+    <div
+      class="chat-menu-tabs"
+      role="tablist"
+      :aria-label="$t('menu.tabsAria')"
+    >
+      <button
+        v-for="tab in tabs"
+        :key="tab.id"
+        type="button"
+        role="tab"
+        class="chat-menu-tab"
+        :class="{ 'is-active': modelValue === tab.id }"
+        :aria-selected="modelValue === tab.id ? 'true' : 'false'"
+        @click="$emit('update:modelValue', tab.id)"
+      >
+        {{ $t(tab.labelKey) }}
+      </button>
+    </div>
+
+    <div class="chat-menu-panel">
+      <slot v-if="modelValue === 'history'" name="history" />
+
+      <template v-else>
+        <div class="chat-menu-actions">
+          <button
+            type="button"
+            class="chat-menu-action"
+            :aria-label="$t('settings.defaultAria')"
+            :disabled="!ready"
+            @click="$emit('default-click')"
+          >
+            {{ $t('settings.default') }}
+          </button>
+
+          <button
+            type="button"
+            class="chat-menu-action"
+            :aria-label="$t('settings.applyAria')"
+            :disabled="!ready"
+            @click="$emit('toggle')"
+          >
+            {{ $t('settings.apply') }}
+          </button>
+        </div>
+
+        <slot />
+      </template>
+    </div>
+
+    <div class="chat-menu-footer">
+      <button type="button" class="chat-menu-action" @click="$emit('close')">
+        {{ $t('menu.close') }}
+      </button>
+    </div>
+  </aside>
+</transition>

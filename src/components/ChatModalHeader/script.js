@@ -1,8 +1,8 @@
 export default {
   name: 'ChatModalHeader',
-  emits: ['close', 'reset-chat', 'toggle-settings'],
+  emits: ['close', 'reset-chat', 'toggle-menu'],
   props: {
-    settingsOpen: {
+    menuOpen: {
       type: Boolean,
       default: false,
     },

@@ -1,21 +1,27 @@
 <div class="chat-modal">
   <ChatModalHeader
-    :settings-open="isSettingsDrawerOpen"
+    :menu-open="isMenuOpen"
     @close="handleModalClose"
     @reset-chat="resetChat"
-    @toggle-settings="toggleSettingsDrawer"
+    @toggle-menu="toggleMenu"
   />
 
-  <div class="chat-layout" :class="{ 'has-settings': isSettingsDrawerOpen }">
-    <SettingsDrawer
-      class="chat-settings-drawer"
-      :open="isSettingsDrawerOpen"
+  <div class="chat-layout" :class="{ 'has-menu': isMenuOpen }">
+    <ChatMenuDrawer
+      class="chat-menu-drawer"
+      :open="isMenuOpen"
+      v-model="menuTab"
       :ready="isSettingsReady"
-      @toggle="toggleSettingsDrawer"
+      @toggle="toggleMenu"
+      @close="closeMenu"
       @default-click="restoreDefaults"
     >
+      <template #history>
+        <ChatHistory :chats="archivedChats" />
+      </template>
+
       <SettingsForm />
-    </SettingsDrawer>
+    </ChatMenuDrawer>
 
     <div class="chat-main">
       <div ref="messagesContainer" class="messages-scroll">

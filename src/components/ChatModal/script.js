@@ -1,6 +1,7 @@
 import { mapActions, mapGetters, mapMutations, mapState } from 'vuex';
 import ChatModalHeader from '@/components/ChatModalHeader';
-import SettingsDrawer from '@/components/SettingsDrawer';
+import ChatMenuDrawer from '@/components/ChatMenuDrawer';
+import ChatHistory from '@/components/ChatHistory';
 import SettingsForm from '@/components/SettingsForm';
 import MovieResultsPanel from '@/components/MovieResultsPanel';
 import { MAX_MESSAGE_CHARS } from '@/features/chat/config';
@@ -16,7 +17,8 @@ export default {
 
   components: {
     ChatModalHeader,
-    SettingsDrawer,
+    ChatMenuDrawer,
+    ChatHistory,
     SettingsForm,
     MovieResultsPanel,
   },
@@ -24,7 +26,11 @@ export default {
   data() {
     return {
       currentMessage: '',
-      isSettingsDrawerOpen: false,
+      isMenuOpen: false,
+      // ogni apertura del menu parte dalla scheda "vecchie chat"
+      menuTab: 'history',
+      // vecchie chat [{ id, query }]: arriveranno dal contratto API
+      archivedChats: [],
       maxMessageChars: MAX_MESSAGE_CHARS,
       forceStick: false,
       isMobile: false,
@@ -89,7 +95,7 @@ export default {
     levelIcon,
 
     handleModalClose() {
-      this.isSettingsDrawerOpen = false;
+      this.isMenuOpen = false;
       this.$emit('close');
     },
 
@@ -100,8 +106,16 @@ export default {
       this.startNewChat();
     },
 
-    toggleSettingsDrawer() {
-      this.isSettingsDrawerOpen = !this.isSettingsDrawerOpen;
+    closeMenu() {
+      this.isMenuOpen = false;
+    },
+
+    toggleMenu() {
+      this.isMenuOpen = !this.isMenuOpen;
+
+      if (this.isMenuOpen) {
+        this.menuTab = 'history';
+      }
     },
 
     sendMessage() {

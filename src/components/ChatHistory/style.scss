@@ -1,0 +1,45 @@
+@import '@/scss/var';
+
+// stile elenco di ChatGPT (righe impilate, titolo su una riga),
+// colori e corpo del testo presi dalla chat e dal pannello impostazioni
+.chat-history {
+  min-width: 0;
+}
+
+.chat-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chat-history-item {
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  transition: background-color 0.2s ease-in-out;
+
+  &:hover {
+    background-color: $settings-seg-hover;
+  }
+}
+
+.chat-history-title {
+  display: block;
+  font-size: 14px;
+  line-height: 1.45;
+  color: $white;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-history-empty {
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: rgba(214, 224, 236, 0.82);
+}

@@ -1,0 +1,176 @@
+@import '@/scss/var';
+@import '@/scss/mixins';
+
+.chat-menu-drawer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(100vh - 74px);
+  background-color: $settings-bg;
+  border-right: 1px solid $settings-border;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  color: $white;
+
+  @media (max-width: 500px) {
+    height: calc(100vh - 82px);
+  }
+}
+
+// schede di navigazione: barra con sottolineatura teal (come gli interruttori
+// accesi del form), diversa dai controlli a box delle impostazioni
+.chat-menu-tabs {
+  display: flex;
+  gap: 24px;
+  flex-shrink: 0;
+  padding: 20px 16px 0;
+  border-bottom: 1px solid $settings-border;
+
+  @media (max-width: 500px) {
+    padding-top: 12px;
+  }
+}
+
+.chat-menu-tab {
+  position: relative;
+  min-height: 44px;
+  padding: 0 2px 12px;
+  margin-bottom: -1px;
+  border: 0;
+  background: transparent;
+  color: rgba(214, 224, 236, 0.62);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: color 0.2s ease-in-out;
+
+  // filetto di 2px sotto la scheda, visibile solo su quella attiva
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    border-radius: 2px;
+    background-color: transparent;
+    transition: background-color 0.2s ease-in-out;
+  }
+
+  &:hover {
+    color: $white;
+  }
+
+  &.is-active {
+    color: $white;
+
+    &::after {
+      background-color: $chat-assistant-bg;
+    }
+  }
+
+  &:focus-visible {
+    outline: 1px solid rgba(255, 255, 255, 0.5);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+.chat-menu-panel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 16px 20px;
+
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.38);
+  }
+}
+
+// Predefinite / Applica: restano in vista mentre si scorre il form
+.chat-menu-actions {
+  @include flex(row, space-between, center);
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 21px 0 33px;
+  background-color: $settings-bg;
+}
+
+// barra fissa in basso a dx: "chiudi menu" e' sempre visibile, su ogni scheda.
+// Il pulsante N (AppToggle) sta in basso a sx, sulla stessa linea.
+.chat-menu-footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  padding: 16px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid $settings-border;
+  background-color: $settings-bg;
+}
+
+.chat-menu-action {
+  @include chat-btn();
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+    transform: none;
+  }
+}
+
+.chat-menu-slide-enter-active,
+.chat-menu-slide-leave-active {
+  animation-duration: 0.25s;
+  animation-timing-function: ease-out;
+  animation-fill-mode: forwards;
+}
+
+.chat-menu-slide-enter-active {
+  animation-name: chat-menu-slide-in;
+}
+
+.chat-menu-slide-leave-active {
+  animation-name: chat-menu-slide-out;
+}
+
+@keyframes chat-menu-slide-in {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes chat-menu-slide-out {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-100%);
+  }
+}

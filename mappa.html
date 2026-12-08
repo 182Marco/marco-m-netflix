@@ -247,7 +247,8 @@
             D('ChatModal', 'La finestra della chat Netflix Scout.', ['Mostra i messaggi e il campo di input.'], []),
             D('Card', 'Una card film con locandina e titolo.', ['Usata nelle liste della home.'], []),
             D('NavbarLeft', 'La navbar a sinistra del sito.', ['Contiene le voci principali.'], []),
-            D('SettingsDrawer', 'Il pannello delle impostazioni della chat.', ['Modifica spoiler, lunghezza, tono e fonti.'], []),
+            D('ChatMenuDrawer', 'Il menu della chat: pannello con due schede.', ['Prima scheda: le vecchie chat. Seconda scheda: le impostazioni (spoiler, lunghezza, tono e fonti).'], []),
+            D('ChatHistory', 'L\'elenco delle vecchie chat.', ['Una riga per chat, con le prime parole della prima domanda.'], []),
           ]),
           D('features', 'Logica per area: chat, home e autenticazione TMDb.', ['Ogni cartella è indipendente dalle altre.'], [
             D('chat', 'Tutto ciò che riguarda la chat con il backend.', ['Parla con il backend, legge lo stream SSE, tiene lo stato dei turni.'], [
@@ -257,6 +258,7 @@
               F('config.js', 'Indirizzo del backend e limiti della chat.', ['`BASE_URL` legge `VUE_APP_CHAT_API_URL`, con default `localhost:8000`.', 'Il limite di 2000 caratteri per messaggio.'], 'process.env.VUE_APP_CHAT_API_URL|||Letto al build: cambiarlo richiede una nuova build.', ['src/features/chat/api/chatApi.js']),
               D('sse', 'Il lettore degli eventi del server.', ['Trasforma i blocchi di testo in eventi.'], [F('parseSse.js', 'Spezza il testo dello stream in eventi.', ['Gestisce i blocchi incompleti tra un pacchetto e l\'altro.'], '', [])]),
               D('state', 'Lo stato di un turno della chat.', ['Riduce gli eventi in uno stato leggibile dalla pagina.'], [F('turnReducer.js', 'Riduce gli eventi del turno in stato.', ['Un evento alla volta, senza effetti collaterali.'], '', [])]),
+              D('history', 'Il titolo delle vecchie chat.', ['Usa le prime parole della prima domanda.'], [F('title.js', 'Titolo di una chat archiviata.', ['Prende le prime parole della prima query e aggiunge `…` se sono di più.'], '', [])]),
             ]),
             D('auth', 'Accesso ai dati TMDb.', ['Usa la chiave e l\'indirizzo TMDb delle variabili d\'ambiente.'], [
               D('api', 'Le chiamate a TMDb.', ['Un solo punto per l\'API pubblica.'], [F('tmdbApi.js', 'Chiamate all\'API TMDb.', ['Legge `VUE_APP_TMDB_API_KEY` e `VUE_APP_TMDB_BASE_URL`.'], 'process.env.VUE_APP_TMDB_BASE_URL|||Default: api.themoviedb.org/3.', [])]),

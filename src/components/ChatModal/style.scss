@@ -284,7 +284,7 @@
 }
 
 @media (min-width: 1024px) {
-  .chat-layout.has-settings {
+  .chat-layout.has-menu {
     .chat-main {
       flex: 0 0 61.8%;
       max-width: 61.8%;
@@ -295,7 +295,7 @@
       padding-left: 0;
     }
 
-    .chat-settings-drawer {
+    .chat-menu-drawer {
       position: relative;
       width: 38.2%;
       flex: 0 0 38.2%;

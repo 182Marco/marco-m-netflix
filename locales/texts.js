@@ -327,26 +327,26 @@ export const TEXTS = {
         fr: 'Retour à Netflix',
       },
     },
-    settings: {
-      en: 'settings',
-      it: 'impostazioni',
-      es: 'ajustes',
-      de: 'Einstellungen',
-      fr: 'réglages',
+    menu: {
+      en: 'menu',
+      it: 'menu',
+      es: 'menú',
+      de: 'Menü',
+      fr: 'menu',
     },
-    openSettings: {
-      en: 'Open settings',
-      it: 'Apri le impostazioni',
-      es: 'Abrir ajustes',
-      de: 'Einstellungen öffnen',
-      fr: 'Ouvrir les réglages',
+    openMenu: {
+      en: 'Open menu',
+      it: 'Apri il menu',
+      es: 'Abrir el menú',
+      de: 'Menü öffnen',
+      fr: 'Ouvrir le menu',
     },
-    closeSettings: {
-      en: 'Close settings',
-      it: 'Chiudi le impostazioni',
-      es: 'Cerrar ajustes',
-      de: 'Einstellungen schließen',
-      fr: 'Fermer les réglages',
+    closeMenu: {
+      en: 'Close menu',
+      it: 'Chiudi il menu',
+      es: 'Cerrar el menú',
+      de: 'Menü schließen',
+      fr: 'Fermer le menu',
     },
     newChat: {
       en: 'new chat',
@@ -422,14 +422,59 @@ export const TEXTS = {
     },
   },
 
-  settings: {
+  menu: {
     drawer: {
-      en: 'Settings drawer',
-      it: 'Pannello impostazioni',
-      es: 'Panel de ajustes',
-      de: 'Einstellungsfenster',
-      fr: 'Panneau des réglages',
+      en: 'Menu drawer',
+      it: 'Pannello menu',
+      es: 'Panel del menú',
+      de: 'Menüfenster',
+      fr: 'Panneau du menu',
     },
+    close: {
+      en: 'Close menu',
+      it: 'Chiudi menu',
+      es: 'Cerrar menú',
+      de: 'Menü schließen',
+      fr: 'Fermer le menu',
+    },
+    tabsAria: {
+      en: 'Menu sections',
+      it: 'Sezioni del menu',
+      es: 'Secciones del menú',
+      de: 'Menübereiche',
+      fr: 'Sections du menu',
+    },
+    history: {
+      en: 'Past chats',
+      it: 'Vecchie chat',
+      es: 'Chats anteriores',
+      de: 'Frühere Chats',
+      fr: 'Anciens chats',
+    },
+    settings: {
+      en: 'Settings',
+      it: 'Impostazioni',
+      es: 'Ajustes',
+      de: 'Einstellungen',
+      fr: 'Réglages',
+    },
+    emptyHistory: {
+      en: 'No past chats yet.',
+      it: 'Nessuna chat precedente.',
+      es: 'Todavía no hay chats anteriores.',
+      de: 'Noch keine früheren Chats.',
+      fr: 'Aucun chat précédent pour le moment.',
+    },
+    untitledChat: {
+      en: 'Untitled chat',
+      it: 'Chat senza titolo',
+      es: 'Chat sin título',
+      de: 'Chat ohne Titel',
+      fr: 'Chat sans titre',
+    },
+  },
+
+  settings: {
     defaultAria: {
       en: 'Default settings',
       it: 'Impostazioni predefinite',
