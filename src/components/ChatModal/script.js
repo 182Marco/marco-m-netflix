@@ -29,8 +29,6 @@ export default {
       isMenuOpen: false,
       // ogni apertura del menu parte dalla scheda "vecchie chat"
       menuTab: 'history',
-      // vecchie chat [{ id, query }]: arriveranno dal contratto API
-      archivedChats: [],
       maxMessageChars: MAX_MESSAGE_CHARS,
       forceStick: false,
       isMobile: false,
@@ -44,7 +42,13 @@ export default {
       'failedTurn',
       'movies',
       'moviesPanelVisible',
+      'conversationId',
     ]),
+    ...mapState('archive', {
+      archiveChats: 'chats',
+      archiveStatus: 'status',
+      archiveActionFailure: 'actionFailure',
+    }),
     ...mapGetters('chat', ['isBusy']),
     ...mapGetters('chatSettings', { isSettingsReady: 'isReady' }),
   },
@@ -59,6 +63,10 @@ export default {
     isBusy(busy) {
       if (!busy) {
         this.focusInput();
+        // il turno ha archiviato una chat nuova o aggiornato una esistente
+        if (this.isMenuOpen) {
+          this.loadArchive();
+        }
       }
     },
   },
@@ -83,7 +91,8 @@ export default {
       this.isMobile = e.matches;
     },
 
-    ...mapActions('chat', ['send', 'retry', 'startNewChat']),
+    ...mapActions('chat', ['send', 'retry', 'startNewChat', 'openArchived']),
+    ...mapActions('archive', { loadArchive: 'load', removeArchive: 'remove' }),
     ...mapMutations('chatSettings', ['restoreDefaults']),
     ...mapMutations('chat', [
       'toggleProcess',
@@ -115,7 +124,19 @@ export default {
 
       if (this.isMenuOpen) {
         this.menuTab = 'history';
+        this.loadArchive();
       }
+    },
+
+    // riapre la chat dall'archivio (stesso id) e chiude il menu per mostrarla
+    openArchivedChat(chatId) {
+      this.isMenuOpen = false;
+
+      this.openArchived(chatId);
+    },
+
+    removeArchivedChat(chatId) {
+      this.removeArchive(chatId);
     },
 
     sendMessage() {

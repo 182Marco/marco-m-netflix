@@ -1,11 +1,73 @@
 <div class="chat-history">
-  <p v-if="items.length === 0" class="chat-history-empty">
+  <p v-if="status === 'error'" class="chat-history-empty" role="alert">
+    {{ $t('menu.loadError') }}
+    <button type="button" class="chat-history-action" @click="$emit('retry')">
+      {{ $t('chat.retry') }}
+    </button>
+  </p>
+
+  <p
+    v-else-if="status === 'loading' && chats.length === 0"
+    class="chat-history-empty"
+    role="status"
+  >
+    {{ $t('menu.loading') }}
+  </p>
+
+  <p v-else-if="chats.length === 0" class="chat-history-empty">
     {{ $t('menu.emptyHistory') }}
   </p>
 
   <ul v-else class="chat-history-list" :aria-label="$t('menu.history')">
-    <li v-for="item in items" :key="item.id" class="chat-history-item">
-      <span class="chat-history-title" dir="auto">{{ item.title }}</span>
+    <li
+      v-for="chat in items"
+      :key="chat.id"
+      class="chat-history-item"
+      :class="{ 'is-active': chat.id === activeId }"
+    >
+      <div v-if="pendingDelete !== chat.id" class="chat-history-row">
+        <button
+          type="button"
+          class="chat-history-open"
+          :aria-current="chat.id === activeId ? 'true' : 'false'"
+          @click="$emit('select', chat.id)"
+        >
+          <span class="chat-history-title" dir="auto">{{ chat.title }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="chat-history-delete"
+          :aria-label="$t('menu.delete')"
+          @click="pendingDelete = chat.id"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div v-else class="chat-history-confirm">
+        <span class="chat-history-confirm-text">
+          {{ $t('menu.confirmDelete') }}
+        </span>
+        <button
+          type="button"
+          class="chat-history-action is-danger"
+          @click="confirmDelete(chat.id)"
+        >
+          {{ $t('menu.delete') }}
+        </button>
+        <button
+          type="button"
+          class="chat-history-action"
+          @click="pendingDelete = null"
+        >
+          {{ $t('menu.cancel') }}
+        </button>
+      </div>
     </li>
   </ul>
+
+  <p v-if="actionFailure" class="chat-history-error" role="alert">
+    {{ $t(actionFailure.messageKey) }}
+  </p>
 </div>

@@ -41,6 +41,7 @@ src/
   components/<Name>/      one folder per component (see convention below)
   store/store.js          Vuex store: search state, favourites, navbar colour, language (short code), getters `t` / `tmdbLanguage`
   store/modules/chat.js   namespaced `chat` module (conversation, messages, film list)
+  store/modules/archive.js namespaced `archive` module (past chats list, delete; contract `NetflixScout/web_api/contracts/archive.md`)
   store/modules/home.js   namespaced `home` module: per-row cache (data, loading, loaded, error, language)
   features/home/          sections.js: Home rows config (fetchers, eager, nav keys) + mergeSection
   features/auth/api/      tmdbApi.js — ALL axios calls to TMDB live here (`getTrending`, `discoverByGenre` for the Home rows)
@@ -116,8 +117,9 @@ Layers (each in its own file, mostly pure functions):
 | Film list (flatten, dedupe, Card adapter) | `features/chat/movies/mergeMovies.js` |
 | Reconciliation after a disconnect | `features/chat/session/reconcile.js` |
 | Vuex module `chat` (thin actions) | `store/modules/chat.js` |
+| Past chats: API / module | `chatApi.js` (`/archive/chats*`), `store/modules/archive.js`; opening: `chat/openArchived`; `chat/prepareConversation` runs `resume` before every send on an archived chat |
 | Settings (normalize, defaults, preferences) | `features/chat/settings/settings.js`, `store/modules/chatSettings.js` |
-| Past chats title (pure) | `features/chat/history/title.js` |
+| Past chats (archive, pure) | `features/chat/archive/archive.js` |
 | UI | `ChatModal`, `ChatModalHeader`, `ChatMenuDrawer` (tabs: past chats, settings), `ChatHistory`, `SettingsForm`, `MovieResultsPanel`, `VideoResultTile` |
 
 Lifecycle: opening the modal (`App.openAiChat`) dispatches `chat/startNewChat` (new conversation); closing (`App.closeAiChat`) dispatches `chat/endChat` (abort stream, best-effort `DELETE`, clear state). "New chat" does the same as opening. **Session guard:** `state.sessionId` changes on every start/end; every async callback captures it via `sessionGuard` and must ignore stale results. Keep this when adding async code.

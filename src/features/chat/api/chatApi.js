@@ -84,3 +84,21 @@ export const streamMessage = async (
 
   await readEvents(response.body, onEvent);
 };
+
+// ---- archivio delle chat (contratto web_api/contracts/archive.md)
+const archivePath = (id) => `/archive/chats/${encodeURIComponent(id)}`;
+
+export const listArchivedChats = () =>
+  request('/archive/chats').then((res) => res.json());
+
+export const getArchivedChat = (id) =>
+  request(archivePath(id)).then((res) => res.json());
+
+// idempotente: va chiamata prima di ogni invio su una chat dell'archivio
+export const resumeArchivedChat = (id) =>
+  request(`${archivePath(id)}/resume`, { method: 'POST' }).then((res) =>
+    res.json(),
+  );
+
+export const deleteArchivedChat = (id) =>
+  request(archivePath(id), { method: 'DELETE' });

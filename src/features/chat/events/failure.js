@@ -23,6 +23,11 @@ const FAILURES = {
 
     retryable: true,
   },
+  archive_chat_not_found: {
+    messageKey: 'errors.archive_chat_not_found',
+
+    retryable: false,
+  },
   message_too_long: {
     messageKey: 'errors.message_too_long',
 

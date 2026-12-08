@@ -15,6 +15,7 @@ import {
 export const initialState = () => ({
   sessionId: 0, // cambia a ogni nuova chat/chiusura: scarta le callback vecchie
   conversationId: null,
+  archivedId: null, // id della chat ripresa dall'archivio: resume prima di ogni invio
   turnsCompleted: 0,
   messages: [],
   nextId: 1,
@@ -29,6 +30,22 @@ export const initialState = () => ({
 export const resetChat = (state) => ({
   ...initialState(),
   sessionId: state.sessionId + 1,
+});
+
+// storia di una chat archiviata nella vista: il resume avviene al primo invio
+export const loadArchived = (
+  state,
+  { chatId, messages, nextId, turnsCompleted },
+) => ({
+  conversationId: chatId,
+  archivedId: chatId,
+  messages,
+  nextId,
+  turnsCompleted,
+  turn: null,
+  turnStatus: 'idle',
+  notice: null,
+  failedTurn: null,
 });
 
 export const beginTurn = (state, content) => {

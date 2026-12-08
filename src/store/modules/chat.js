@@ -1,10 +1,13 @@
 import {
   createConversation,
   deleteConversation,
+  getArchivedChat,
   getConversation,
   isAbortError,
+  resumeArchivedChat,
   streamMessage,
 } from '../../features/chat/api/chatApi.js';
+import { archiveMessages } from '../../features/chat/archive/archive.js';
 import { MAX_MESSAGE_CHARS, RECONCILE } from '../../features/chat/config.js';
 import { describeFailure } from '../../features/chat/events/failure.js';
 import { eventToIntent } from '../../features/chat/events/eventToIntent.js';
@@ -62,6 +65,7 @@ export default {
     failTurn: patch('failTurn'),
     discardFailedTurn: patch('discardFailedTurn'),
     forgetConversation: patch('forgetConversation'),
+    loadArchived: patch('loadArchived'),
     toggleProcess: patch('toggleProcess'),
     applyIntent: patch('applyIntent'),
     setConversation(state, id) {
@@ -94,6 +98,38 @@ export default {
 
       try {
         await dispatch('ensureConversation');
+      } catch (error) {
+        if (isCurrent()) {
+          commit('setNotice', describeFailure(error));
+        }
+      }
+    },
+
+    // apre una chat dell'archivio: stesso id, storia intera (il resume e' al primo invio)
+    async openArchived({ commit, state }, chatId) {
+      // gia' aperta: nessuna chiamata, il turno eventualmente in corso resta
+      if (chatId === state.conversationId) {
+        return;
+      }
+
+      const previousId = state.conversationId;
+
+      abortActiveStream();
+      commit('resetChat');
+      discardConversation(previousId);
+
+      const isCurrent = sessionGuard(state);
+
+      try {
+        const detail = await getArchivedChat(chatId);
+
+        if (isCurrent()) {
+          commit('loadArchived', {
+            chatId,
+            ...archiveMessages(detail, 1),
+            turnsCompleted: detail.turns,
+          });
+        }
       } catch (error) {
         if (isCurrent()) {
           commit('setNotice', describeFailure(error));
@@ -140,6 +176,22 @@ export default {
       return creation;
     },
 
+    // id pronto a ricevere il messaggio; una chat dell'archivio va riaperta (resume, idempotente)
+    async prepareConversation({ commit, dispatch, state }) {
+      const id = await dispatch('ensureConversation');
+
+      if (id && state.archivedId === id) {
+        const isCurrent = sessionGuard(state);
+        const resumed = await resumeArchivedChat(id);
+
+        if (isCurrent() && Number.isInteger(resumed.turns_completed)) {
+          commit('setTurnsCompleted', resumed.turns_completed);
+        }
+      }
+
+      return id;
+    },
+
     async send({ commit, dispatch, state, rootGetters }, rawContent) {
       const content = `${rawContent}`.trim();
 
@@ -158,7 +210,7 @@ export default {
       let id;
 
       try {
-        id = await dispatch('ensureConversation');
+        id = await dispatch('prepareConversation');
       } catch (error) {
         if (isCurrent()) {
           commit('failTurn', describeFailure(error));

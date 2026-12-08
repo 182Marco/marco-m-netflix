@@ -1,7 +1,8 @@
 @import '@/scss/var';
+@import '@/scss/mixins';
 
-// stile elenco di ChatGPT (righe impilate, titolo su una riga),
-// colori e corpo del testo presi dalla chat e dal pannello impostazioni
+// elenco in stile ChatGPT (righe impilate, titolo su una riga); colori e corpo
+// del testo come nella chat e nel menu impostazioni
 .chat-history {
   min-width: 0;
 }
@@ -17,12 +18,42 @@
 
 .chat-history-item {
   min-width: 0;
-  padding: 10px 12px;
   border-radius: 10px;
   transition: background-color 0.2s ease-in-out;
 
   &:hover {
     background-color: $settings-seg-hover;
+  }
+
+  // chat aperta: filetto teal a sinistra, lo stesso accento delle schede
+  &.is-active {
+    background-color: lighten($settings-seg-bg, 10%);
+    box-shadow: inset 2px 0 0 $chat-assistant-bg;
+  }
+}
+
+.chat-history-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.chat-history-open {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 1px solid rgba(255, 255, 255, 0.5);
+    outline-offset: -1px;
   }
 }
 
@@ -36,10 +67,67 @@
   text-overflow: ellipsis;
 }
 
-.chat-history-empty {
+.chat-history-delete {
+  flex-shrink: 0;
+  margin-right: 6px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(214, 224, 236, 0.62);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover {
+    color: $white;
+    background-color: $settings-seg-hover;
+  }
+
+  &:focus-visible {
+    outline: 1px solid rgba(255, 255, 255, 0.5);
+  }
+}
+
+// conferma di cancellazione: stessa riga, sotto il titolo
+.chat-history-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 0 12px 12px;
+}
+
+.chat-history-confirm-text {
+  flex-basis: 100%;
+  font-size: 13px;
+  color: rgba(214, 224, 236, 0.82);
+}
+
+.chat-history-action {
+  @include chat-btn();
+  font-size: 13px;
+  color: $white;
+
+  &.is-danger {
+    color: #ffb4b4;
+  }
+}
+
+.chat-history-empty,
+.chat-history-error {
   margin: 0;
   padding: 10px 12px;
   font-size: 14px;
   line-height: 1.45;
   color: rgba(214, 224, 236, 0.82);
+}
+
+.chat-history-error {
+  color: #ffd6d6;
+}
+
+.chat-history-empty .chat-history-action {
+  margin-left: 10px;
+  text-decoration: underline;
 }

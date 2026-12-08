@@ -2,6 +2,7 @@ import { createStore } from 'vuex';
 import { searchMovies, searchSeries } from '../features/auth/api/tmdbApi';
 import { translate } from '../utils/translate';
 import { LANGUAGES, DEFAULT_LANGUAGE } from '@locales/texts';
+import archive from './modules/archive';
 import chat from './modules/chat';
 import chatSettings from './modules/chatSettings';
 import home from './modules/home';
@@ -32,7 +33,7 @@ const applyLanguage = (language) => {
 };
 
 const store = createStore({
-  modules: { chat, chatSettings, home },
+  modules: { archive, chat, chatSettings, home },
   state: {
     // colorare nav
     colNav: false,
