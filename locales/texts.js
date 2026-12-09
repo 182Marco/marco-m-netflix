@@ -420,6 +420,20 @@ export const TEXTS = {
       de: 'Senden',
       fr: 'Envoyer',
     },
+    stop: {
+      en: 'Stop generating',
+      it: 'Interrompi la generazione',
+      es: 'Detener la generación',
+      de: 'Generierung stoppen',
+      fr: 'Arrêter la génération',
+    },
+    interrupted: {
+      en: 'Response stopped',
+      it: 'Risposta interrotta',
+      es: 'Respuesta detenida',
+      de: 'Antwort gestoppt',
+      fr: 'Réponse interrompue',
+    },
   },
 
   menu: {
@@ -642,6 +656,20 @@ export const TEXTS = {
       es: 'Algo salió mal en el servidor. Inténtalo de nuevo.',
       de: 'Auf dem Server ist etwas schiefgelaufen. Versuche es erneut.',
       fr: "Une erreur s'est produite sur le serveur. Réessayez.",
+    },
+    message_not_saved: {
+      en: 'Your message could not be saved. Try again.',
+      it: 'Il messaggio non è stato salvato. Riprova.',
+      es: 'No se pudo guardar tu mensaje. Inténtalo de nuevo.',
+      de: 'Deine Nachricht konnte nicht gespeichert werden. Versuche es erneut.',
+      fr: "Votre message n'a pas pu être enregistré. Réessayez.",
+    },
+    reply_not_saved: {
+      en: 'The reply could not be saved to your history and may be missing when you reopen this chat.',
+      it: 'La risposta non è stata salvata nella cronologia e potrebbe mancare riaprendo questa chat.',
+      es: 'La respuesta no se guardó en el historial y puede faltar al reabrir este chat.',
+      de: 'Die Antwort wurde nicht im Verlauf gespeichert und fehlt beim erneuten Öffnen möglicherweise.',
+      fr: "La réponse n'a pas été enregistrée dans l'historique et peut manquer à la réouverture de ce chat.",
     },
     checking: {
       en: 'Connection lost. Checking the server…',

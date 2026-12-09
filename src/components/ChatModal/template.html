@@ -61,6 +61,10 @@
               <span></span><span></span><span></span>
             </div>
 
+            <p v-if="message.interrupted" class="message-interrupted">
+              {{ $t('chat.interrupted') }}
+            </p>
+
             <p
               v-for="source in message.attributions"
               :key="source"
@@ -188,11 +192,25 @@
           />
 
           <button
+            v-if="isBusy"
             type="button"
-            class="send-btn"
-            :disabled="isBusy"
-            @click="sendMessage"
+            class="stop-btn"
+            :aria-label="$t('chat.stop')"
+            :title="$t('chat.stop')"
+            @click="stop"
           >
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <rect
+                class="stop-square"
+                x="9"
+                y="9"
+                width="14"
+                height="14"
+                rx="3"
+              />
+            </svg>
+          </button>
+          <button v-else type="button" class="send-btn" @click="sendMessage">
             <img src="@/assets/img/send.svg" :alt="$t('chat.send')" />
           </button>
         </div>

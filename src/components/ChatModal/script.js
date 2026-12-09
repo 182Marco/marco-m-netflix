@@ -103,7 +103,13 @@ export default {
       this.isMobile = e.matches;
     },
 
-    ...mapActions('chat', ['send', 'retry', 'startNewChat', 'openArchived']),
+    ...mapActions('chat', [
+      'send',
+      'stop',
+      'retry',
+      'startNewChat',
+      'openArchived',
+    ]),
     ...mapActions('archive', { loadArchive: 'load', removeArchive: 'remove' }),
     ...mapMutations('chatSettings', ['restoreDefaults']),
     ...mapMutations('chat', [
