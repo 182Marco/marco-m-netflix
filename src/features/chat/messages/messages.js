@@ -1,5 +1,5 @@
 // Shape: { id, role: 'user' | 'assistant' | 'agent-process', text, timestamp,
-//          titleKey?, isOpen?, entries?, attributions? }
+//          titleKey?, isOpen?, entries?, attributions?, interrupted? }
 const pad = (n) => `${n}`.padStart(2, '0');
 
 export const formatTime = (date) =>
@@ -56,6 +56,12 @@ export const addAttributions = (texts) => (message) => ({
 export const toggleOpen = (message) => ({
   ...message,
   isOpen: !message.isOpen,
+});
+
+export const markInterrupted = (message) => ({
+  ...message,
+  text: message.text.trim(),
+  interrupted: true,
 });
 
 const isEmptyTurnMessage = (message) =>

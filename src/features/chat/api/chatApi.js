@@ -45,6 +45,14 @@ export const getConversation = (id) =>
 export const deleteConversation = (id) =>
   request(conversationPath(id), { method: 'DELETE' });
 
+// ferma davvero il turno in corso: risponde quando il server ha chiuso il turno
+export const cancelTurn = (id, turnId) =>
+  request(`${conversationPath(id)}/cancel`, {
+    method: 'POST',
+    headers: JSON_HEADERS,
+    body: JSON.stringify({ turn_id: turnId }),
+  }).then((res) => res.json());
+
 const readChunk = (reader) =>
   reader.read().catch((error) => {
     throw isAbortError(error) ? error : networkError();
@@ -73,12 +81,16 @@ const readEvents = async (body, onEvent) => {
 export const streamMessage = async (
   id,
   content,
-  { preferences, signal, onEvent },
+  { preferences, signal, onEvent, turnId },
 ) => {
   const response = await request(`${conversationPath(id)}/messages`, {
     method: 'POST',
     headers: JSON_HEADERS,
-    body: JSON.stringify(preferences ? { content, preferences } : { content }),
+    body: JSON.stringify({
+      content,
+      turn_id: turnId,
+      ...(preferences ? { preferences } : {}),
+    }),
     signal,
   });
 

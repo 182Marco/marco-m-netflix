@@ -1,9 +1,11 @@
-import { mergeMovies } from '../movies/mergeMovies.js';
+import { mergeMovies, prepareItems } from '../movies/mergeMovies.js';
 import {
   addAttributions,
   addEntry,
   appendText,
   buildTurn,
+  createMessage,
+  markInterrupted,
   pruneEmptyTurnMessages,
   removeMessages,
   toggleOpen,
@@ -69,6 +71,8 @@ export const failTurn = (state, failure) =>
         messages: pruneEmptyTurnMessages(state.messages, state.turn),
         turn: null,
         turnStatus: 'idle',
+        // il turno e' gia' nella cronologia del server (reply_not_saved)
+        turnsCompleted: state.turnsCompleted + (failure.committed ? 1 : 0),
         notice: failure,
         failedTurn: failure.retryable
           ? { ids: turnIds(state.turn), content: state.turn.content }
@@ -82,6 +86,39 @@ export const finishTurn = (state) => ({
   turnStatus: 'idle',
   turnsCompleted: state.turnsCompleted + 1,
 });
+
+// Stop: resta la risposta parziale, segnata come interrotta (vuota: sparisce).
+// turnsCompleted lo aggiorna lo store con il valore del server.
+export const interruptTurn = (state) =>
+  state.turn
+    ? {
+        messages: pruneEmptyTurnMessages(
+          updateMessage(state.messages, state.turn.answerId, markInterrupted),
+          state.turn,
+        ),
+        turn: null,
+        turnStatus: 'idle',
+        notice: null,
+        failedTurn: null,
+      }
+    : {};
+
+// lo Stop e' arrivato a turno gia' finito: resta la risposta completa del server
+export const restoreAnswer = (state, { answerId, text }) =>
+  state.messages.some((message) => message.id === answerId)
+    ? {
+        messages: updateMessage(state.messages, answerId, (message) => ({
+          ...message,
+          text,
+          interrupted: false,
+        })),
+      }
+    : {
+        messages: [
+          ...state.messages,
+          createMessage(answerId, 'assistant', text, { attributions: [] }),
+        ],
+      };
 
 export const discardFailedTurn = (state) =>
   state.failedTurn
@@ -136,6 +173,10 @@ const onLists = (state, { items }) =>
         movies: mergeMovies(state.movies, items),
         moviesPanelVisible: true,
       };
+
+// Stop a turno gia' completato: le schede restano quelle che il server ha consegnato (stessa lista di `lists`)
+export const restoreLists = (state, lists) =>
+  onLists(state, { items: prepareItems(lists) });
 
 const INTENTS = {
   'process-entry': onEntry,

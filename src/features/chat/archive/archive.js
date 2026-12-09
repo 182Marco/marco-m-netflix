@@ -42,7 +42,9 @@ export const archiveMessages = (detail, startId) => {
     role: item.role,
     text: item.content,
     timestamp: timeOf(item.created_at),
-    ...(item.role === 'assistant' ? { attributions: [] } : {}),
+    ...(item.role === 'assistant'
+      ? { attributions: [], interrupted: item.interrupted === true }
+      : {}),
   }));
 
   return { messages, nextId: startId + messages.length };

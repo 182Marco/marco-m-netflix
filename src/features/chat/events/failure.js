@@ -48,6 +48,19 @@ const FAILURES = {
 
     retryable: true,
   },
+  // il server non ha salvato la domanda: nulla e' successo, si puo' rinviare
+  message_not_saved: {
+    messageKey: 'errors.message_not_saved',
+
+    retryable: true,
+  },
+  // risposta mostrata e in cronologia sul server, ma non scritta nell'archivio
+  reply_not_saved: {
+    messageKey: 'errors.reply_not_saved',
+
+    retryable: false,
+    committed: true,
+  },
 };
 
 const FALLBACK = FAILURES.internal_error;
@@ -62,6 +75,7 @@ export const describeFailure = (error) => {
     messageKey: known.messageKey,
     retryable: Boolean(known.retryable),
     reconcile: Boolean(known.reconcile),
+    committed: Boolean(known.committed),
     tone: 'error',
   };
 };

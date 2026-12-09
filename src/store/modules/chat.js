@@ -1,4 +1,5 @@
 import {
+  cancelTurn,
   createConversation,
   deleteConversation,
   getArchivedChat,
@@ -12,11 +13,15 @@ import { MAX_MESSAGE_CHARS, RECONCILE } from '../../features/chat/config.js';
 import { describeFailure } from '../../features/chat/events/failure.js';
 import { eventToIntent } from '../../features/chat/events/eventToIntent.js';
 import { waitUntilIdle } from '../../features/chat/session/reconcile.js';
+import { createTurnId } from '../../features/chat/session/turnId.js';
 import * as reducer from '../../features/chat/state/turnReducer.js';
 
 // Fuori dallo state reattivo: stream e creazione in corso della sessione attiva.
 let activeStream = null;
+let activeTurnId = null;
 let pendingCreate = null;
+// cancel in corso: il prossimo invio aspetta che il server abbia chiuso il turno
+let pendingStop = null;
 
 const abortActiveStream = () => {
   if (activeStream) {
@@ -24,6 +29,7 @@ const abortActiveStream = () => {
   }
   activeStream = null;
   pendingCreate = null;
+  pendingStop = null;
 };
 
 // chiusura best-effort lato server: non tocca mai lo stato
@@ -50,6 +56,10 @@ const LOST_REPLY = 'errors.lostReply';
 
 const UNREACHABLE = 'errors.unreachable';
 
+// il server non ha ancora chiuso il turno precedente (tipicamente dopo uno Stop)
+const isTurnInProgress = (error) =>
+  Boolean(error) && error.code === 'turn_in_progress';
+
 export default {
   namespaced: true,
 
@@ -63,6 +73,9 @@ export default {
     resetChat: patch('resetChat'),
     beginTurn: patch('beginTurn'),
     failTurn: patch('failTurn'),
+    interruptTurn: patch('interruptTurn'),
+    restoreAnswer: patch('restoreAnswer'),
+    restoreLists: patch('restoreLists'),
     discardFailedTurn: patch('discardFailedTurn'),
     forgetConversation: patch('forgetConversation'),
     loadArchived: patch('loadArchived'),
@@ -210,6 +223,8 @@ export default {
       let id;
 
       try {
+        // uno Stop precedente deve aver chiuso il turno sul server (niente 409)
+        await pendingStop;
         id = await dispatch('prepareConversation');
       } catch (error) {
         if (isCurrent()) {
@@ -218,7 +233,8 @@ export default {
         return;
       }
 
-      if (!isCurrent() || !id) {
+      // fermato mentre si preparava la conversazione: nessun turno sul server
+      if (!isCurrent() || !id || !state.turn) {
         return;
       }
 
@@ -226,6 +242,9 @@ export default {
       const stream = new AbortController();
 
       activeStream = stream;
+      activeTurnId = createTurnId();
+
+      const turnId = activeTurnId;
 
       const recover = (error) =>
         dispatch('recover', {
@@ -235,11 +254,12 @@ export default {
           isCurrent,
         });
 
-      try {
-        await streamMessage(id, content, {
+      const open = () =>
+        streamMessage(id, content, {
           // valori correnti della modale; null se la configurazione manca
           preferences: rootGetters['chatSettings/preferences'],
           signal: stream.signal,
+          turnId,
           onEvent: (event) => {
             if (isCurrent() && event.name === 'turn_start') {
               commit(
@@ -259,6 +279,32 @@ export default {
             }
           },
         });
+
+      try {
+        try {
+          await open();
+        } catch (error) {
+          // 409 prima di qualunque evento: il turno precedente e' ancora in chiusura sul server.
+          // Si attende la fine e si reinvia lo stesso messaggio, senza farlo riscrivere all'utente.
+          if (!isCurrent() || !isTurnInProgress(error)) {
+            throw error;
+          }
+
+          const outcome = await waitUntilIdle({
+            poll: () => getConversation(id),
+            isCurrent,
+            ...RECONCILE,
+          });
+
+          if (!isCurrent() || outcome.status === 'stale') {
+            return;
+          }
+          if (outcome.status !== 'idle') {
+            throw error;
+          }
+
+          await open();
+        }
       } catch (error) {
         if (isCurrent() && !isAbortError(error)) {
           await recover(error);
@@ -270,6 +316,59 @@ export default {
       if (isCurrent() && state.turn) {
         await recover({ code: 'stream_interrupted' });
       }
+    },
+
+    // Stop: chiude lo stream e chiede al server di fermare davvero l'agente.
+    // La risposta parziale resta in chat (interrotta); il server la salva uguale.
+    async stop({ commit, state }) {
+      if (!state.turn) {
+        return;
+      }
+
+      const id = state.conversationId;
+      const turnId = activeTurnId;
+      const { answerId } = state.turn;
+      const streaming = activeStream !== null;
+      const isCurrent = sessionGuard(state);
+
+      if (activeStream) {
+        activeStream.abort();
+      }
+      activeStream = null;
+      commit('interruptTurn');
+
+      if (!streaming || !id) {
+        return;
+      }
+
+      const stopping = cancelTurn(id, turnId)
+        .then((result) => {
+          if (!isCurrent()) {
+            return;
+          }
+          if (Number.isInteger(result.turns_completed)) {
+            commit('setTurnsCompleted', result.turns_completed);
+          }
+          // il turno era gia' finito: chat e archivio mostrano la stessa risposta
+          if (result.status === 'completed' && result.answer) {
+            commit('restoreAnswer', { answerId, text: result.answer });
+            if (Array.isArray(result.lists) && result.lists.length > 0) {
+              commit('restoreLists', result.lists);
+            }
+          }
+          if (result.persisted === false) {
+            commit('setNotice', describeFailure({ code: 'reply_not_saved' }));
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (pendingStop === stopping) {
+            pendingStop = null;
+          }
+        });
+
+      pendingStop = stopping;
+      await stopping;
     },
 
     // dopo errore di rete: il turno potrebbe essere stato elaborato comunque
