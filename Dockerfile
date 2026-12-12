@@ -1,6 +1,6 @@
 # Frontend image: build the Vue app, serve the static files with nginx.
 # VUE_APP_* values are read at BUILD time (they end up in the JavaScript bundle).
-FROM node:22-alpine AS build
+FROM node:25-alpine AS build
 WORKDIR /src
 COPY package.json package-lock.json ./
 RUN npm ci
