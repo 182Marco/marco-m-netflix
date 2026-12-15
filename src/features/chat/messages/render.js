@@ -140,6 +140,17 @@ const omdbRatingLine = (rating) =>
     rating.votes ? `(${str(rating.votes)})` : '',
   );
 
+// opere citate senza scheda con locandina: il motivo e' gia' testo nella lingua del turno
+const postersLines = (step) => [
+  str(step.intro) ? `${str(step.intro)}:` : '',
+  ...asArray(step.items).map(
+    (item) =>
+      `- ${words(item.title, item.year ? `(${str(item.year)})` : '')}: ${str(
+        item.reason,
+      )}`,
+  ),
+];
+
 const omdbLines = (step) => {
   const labels = labelsOf(step);
   const calls = callLines(step);
@@ -441,6 +452,7 @@ const LINES = {
   youtube_calls: youtubeLines,
   wikipedia_calls: wikipediaLines,
   omdb_calls: omdbLines,
+  posters: postersLines,
   tvmaze_calls: tvmazeLines,
   wikidata_calls: wikidataLines,
   db_query: dbLines,
