@@ -13,6 +13,7 @@
   .avatar-wrap {
     @include flex(row, center, center);
     @include width-height(100%, 41%);
+    width: 100vw;
     .avatar-card {
       @include width-height(20%, 100%);
       @include flex(column, flex-satrt, center);
