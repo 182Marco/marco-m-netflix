@@ -35,6 +35,9 @@ const applyLanguage = (language) => {
 const store = createStore({
   modules: { archive, chat, chatSettings, home },
   state: {
+    // accesso all'app (login finto)
+    loginDone: false,
+    accountDone: false,
     // colorare nav
     colNav: false,
     transparent: true,
@@ -62,6 +65,13 @@ const store = createStore({
     t: (state) => (path) => translate(path, state.language),
   },
   mutations: {
+    // accesso all'app (login finto)
+    loginOk(state) {
+      state.loginDone = true;
+    },
+    accountChosen(state) {
+      state.accountDone = true;
+    },
     // riempimento variabili in store x query
     setQuery(state, query) {
       state.query = query;
