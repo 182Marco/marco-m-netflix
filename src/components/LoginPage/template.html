@@ -23,7 +23,6 @@
         type="password"
         @keyup.enter="ceckSignIn(users, mailIn, pswIn)"
       />
-      <span>(With any mail and psw)</span>
       <button @click="ceckSignIn(users, mailIn, pswIn)">Sign In</button>
       <p v-if="er">Mail o Password errati</p>
     </div>
