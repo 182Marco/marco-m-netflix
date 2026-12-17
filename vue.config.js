@@ -1,8 +1,8 @@
 const path = require('path');
 
-// GitHub Pages serve il progetto sotto /<nome-repository>/ (nessun dominio personalizzato).
-// In sviluppo (`npm run serve`) resta la radice.
-const PAGES_BASE_PATH = '/marco-m-netflix/';
+// Il sito è servito dal dominio personalizzato netflixscout.site (GitHub Pages), quindi dalla radice.
+// Senza dominio personalizzato servirebbe /<nome-repository>/ (es. '/marco-m-netflix/').
+const PAGES_BASE_PATH = '/';
 
 module.exports = {
   publicPath: process.env.NODE_ENV === 'production' ? PAGES_BASE_PATH : '/',

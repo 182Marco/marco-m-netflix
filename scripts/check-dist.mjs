@@ -1,6 +1,6 @@
 // Controlli sul build di produzione, prima della pubblicazione su GitHub Pages.
 // Nessuna dipendenza: solo Node e la cartella dist/.
-//   node scripts/check-dist.mjs [cartella] [--base /marco-m-netflix/] [--api https://...]
+//   node scripts/check-dist.mjs [cartella] [--base /] [--api https://...]
 // Esce con codice 1 al primo controllo fallito, con il motivo (mai il contenuto dei file).
 
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -12,7 +12,7 @@ const option = (name, fallback) => {
   return i >= 0 && args[i + 1] ? args[i + 1] : fallback;
 };
 const dir = args[0] && !args[0].startsWith('--') ? args[0] : 'dist';
-const base = option('--base', '/marco-m-netflix/');
+const base = option('--base', '/');
 const api = option('--api', '');
 
 const failures = [];
@@ -42,7 +42,7 @@ check(
   `gli asset non usano il base path ${base}`,
 );
 check(
-  !/(src|href)="\/(js|css|img|favicon)/.test(html),
+  base !== '/' ? !/(src|href)="\/(js|css|img|favicon)/.test(html) : true,
   'riferimenti assoluti alla radice trovati in index.html',
 );
 check(

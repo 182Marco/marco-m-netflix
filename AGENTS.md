@@ -14,7 +14,7 @@ A front-end-only Netflix clone (Vue 3 + Vuex 4, Vue CLI) that reads data from th
 | `npm run serve` | Dev server with hot reload |
 | `npm run build` | Production build into `dist/` |
 | `npm run lint` | ESLint on `src` |
-| `npm run check:dist` | Checks the production build in `dist/`: base path `/marco-m-netflix/`, no root-absolute asset links, backend URL HTTPS, no TMDb key in the bundle (`node scripts/check-dist.mjs dist --base /marco-m-netflix/ --api URL`) |
+| `npm run check:dist` | Checks the production build in `dist/`: base path `/` (custom domain netflixscout.site; root-absolute links are only rejected for a non-root base), backend URL HTTPS, no TMDb key in the bundle (`node scripts/check-dist.mjs dist --base / --api URL`) |
 | `npm run format` / `format:check` | Prettier write / check |
 | `docker build -t netflixscout-frontend:standalone --build-arg VUE_APP_CHAT_API_URL=http://localhost:8010 .` | Stand-alone image (nginx on port 80) |
 | `docker compose up -d --build frontend` (from `../NetflixScout`) | Rebuild the frontend service after code or `VUE_APP_*` changes |

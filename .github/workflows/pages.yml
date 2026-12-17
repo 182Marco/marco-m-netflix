@@ -1,6 +1,6 @@
 name: GitHub Pages
 
-# Pubblica il frontend su https://182marco.github.io/marco-m-netflix/ solo dopo che
+# Pubblica il frontend su https://netflixscout.site/ solo dopo che
 # lint, formattazione e controlli del build sono passati. Un solo percorso di pubblicazione
 # (il ramo gh-pages e lo script `deploy` sono stati rimossi).
 #
@@ -62,7 +62,7 @@ jobs:
             */) echo "::error::VUE_APP_CHAT_API_URL non deve terminare con /."; exit 1 ;;
           esac
 
-      - name: Build (production, base path /marco-m-netflix/)
+      - name: Build (production, base path /, dominio netflixscout.site)
         env:
           VUE_APP_CHAT_API_URL: ${{ vars.VUE_APP_CHAT_API_URL || env.CHAT_API_URL_DEFAULT }}
           NODE_ENV: production
@@ -71,7 +71,7 @@ jobs:
       - name: Check the build
         env:
           CHAT_API_URL: ${{ vars.VUE_APP_CHAT_API_URL || env.CHAT_API_URL_DEFAULT }}
-        run: node scripts/check-dist.mjs dist --base /marco-m-netflix/ --api "$CHAT_API_URL"
+        run: node scripts/check-dist.mjs dist --base / --api "$CHAT_API_URL"
 
       - uses: actions/upload-pages-artifact@v3
         with:
