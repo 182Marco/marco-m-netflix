@@ -12,9 +12,6 @@ import Card from '@/components/Card';
 import PromoMovie from '@/components/PromoMovie';
 import ChatModal from '@/components/ChatModal';
 import AppToggle from '@/components/AppToggle';
-import InitialBg from '@/components/InitialBg';
-import LoginPage from '@/components/LoginPage';
-import Account from '@/components/Account';
 
 export default {
   name: 'App',
@@ -27,9 +24,6 @@ export default {
     PromoMovie,
     ChatModal,
     AppToggle,
-    InitialBg,
-    LoginPage,
-    Account,
   },
   mounted() {
     window.addEventListener('scroll', this.handleScroll);
@@ -68,8 +62,6 @@ export default {
       return this.favouriteMovies.length > 0 || this.favouriteSeries.length > 0;
     },
     ...mapState([
-      'loginDone',
-      'accountDone',
       'favouriteMovies',
       'favouriteSeries',
       'movies',

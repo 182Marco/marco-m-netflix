@@ -89,7 +89,7 @@
           :class="{ active: open }"
           :style="{
               backgroundImage:
-                'url(' + require('@/assets/img/bigBrand.avif') + ')',
+                'url(' + require('@/assets/img/bigBrand.svg') + ')',
             }"
         ></div>
         <img
@@ -104,7 +104,7 @@
         <img
           v-else
           :class="{ active: open }"
-          :src="require('@/assets/img/bigBrand.avif')"
+          :src="require('@/assets/img/bigBrand.svg')"
           loading="lazy"
           decoding="async"
           :alt="`${obj.title ? obj.title : obj.name} ${$t('card.posterAlt')}`"

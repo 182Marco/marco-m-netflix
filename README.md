@@ -1,6 +1,6 @@
 # Netflix Reproduction Project
 
-A front-end reproduction of the Netflix interface and some of its main functionalities, developed as a learning project and subsequently migrated from **Vue 2 to Vue 3**.
+A front-end streaming-style interface (Marcoflix) and some of its main functionalities, developed as a learning project and subsequently migrated from **Vue 2 to Vue 3**.
 
 The project reproduces the main browsing experience of a streaming platform, including authentication simulation, movie and TV show discovery, search, details pages, favourites, ratings and trailers.
 
@@ -19,7 +19,7 @@ The project reproduces the main browsing experience of a streaming platform, inc
 * Bell menu in the navbar (`NotificationMenu`): opens on hover, has a red "1" badge until first opened, and the message about the new AI bot opens the chat directly
 * Header that changes colour on scroll
 
-**AI chat assistant — "Netflix Scout"** *(new)*
+**AI chat assistant — "Marcoflix Scout"** *(new)*
 
 * Chat window opened from the AI icon next to the search bar
 * Real-time answers streamed from the NetflixScout backend (Server-Sent Events), rendered as Markdown

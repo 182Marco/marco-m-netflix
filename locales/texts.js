@@ -320,11 +320,11 @@ export const TEXTS = {
         fr: "Ouvrir l'assistant IA",
       },
       backToNetflix: {
-        en: 'Back to Netflix',
-        it: 'Torna a Netflix',
-        es: 'Volver a Netflix',
-        de: 'Zurück zu Netflix',
-        fr: 'Retour à Netflix',
+        en: 'Back to Marcoflix',
+        it: 'Torna a Marcoflix',
+        es: 'Volver a Marcoflix',
+        de: 'Zurück zu Marcoflix',
+        fr: 'Retour à Marcoflix',
       },
     },
     menu: {
