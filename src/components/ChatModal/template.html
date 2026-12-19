@@ -78,13 +78,15 @@
             <button
               type="button"
               class="accordion-trigger"
+              :aria-label="$t('chat.toggleDetails')"
+              :aria-expanded="Boolean(message.isOpen)"
               @click="toggleProcess(message.id)"
             >
               <span class="agent-title">{{ $t(message.titleKey) }}</span>
 
               <img
                 src="@/assets/img/chevron.svg"
-                :alt="$t('chat.toggleDetails')"
+                alt=""
                 class="chevron"
                 :class="{ rotate: message.isOpen }"
               />

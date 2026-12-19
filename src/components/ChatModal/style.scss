@@ -128,8 +128,9 @@
 
   .chevron {
     cursor: pointer;
+    flex: 0 0 16px;
     width: 16px;
-    height: auto;
+    height: 16px;
     opacity: 0.55;
     transition: transform 0.3s ease-out, opacity 0.3s ease-out,
       filter 0.3s ease-out;
@@ -212,8 +213,6 @@
     height: 32px;
     width: auto;
     opacity: 0.8;
-    filter: brightness(70%) saturate(100%) invert(64%) sepia(98%)
-      saturate(3500%) hue-rotate(140deg) brightness(130%) contrast(105%);
     cursor: pointer;
 
     &:hover {
