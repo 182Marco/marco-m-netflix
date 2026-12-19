@@ -186,10 +186,15 @@
             :placeholder="
               $t(isMobile ? 'chat.placeholder.short' : 'chat.placeholder.full')
             "
-            :maxlength="maxMessageChars"
+            :class="{ 'chat-input--too-long': isTooLong }"
+            :aria-invalid="isTooLong"
             :disabled="isBusy"
             @keyup.enter.prevent="sendMessage"
           />
+          <span v-if="isTooLong" class="chat-too-long" role="alert">
+            {{ $t('chat.tooLong') }} ({{ currentMessage.length }}/{{
+            maxMessageChars }})
+          </span>
 
           <button
             v-if="isBusy"

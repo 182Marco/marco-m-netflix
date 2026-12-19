@@ -397,6 +397,13 @@ export const TEXTS = {
       de: 'Verwerfen',
       fr: 'Ignorer',
     },
+    tooLong: {
+      en: 'Message too long: shorten it to send',
+      it: 'Messaggio troppo lungo: accorcialo per inviarlo',
+      es: 'Mensaje demasiado largo: acórtalo para enviarlo',
+      de: 'Nachricht zu lang: bitte kürzen, um sie zu senden',
+      fr: 'Message trop long : raccourcissez-le pour l’envoyer',
+    },
     placeholder: {
       full: {
         en: 'Describe what you would like to see or what information you are looking for',

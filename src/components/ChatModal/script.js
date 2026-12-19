@@ -45,6 +45,10 @@ export default {
   },
 
   computed: {
+    // un testo incollato troppo lungo non si taglia in silenzio: resta nel campo e l'invio è bloccato
+    isTooLong() {
+      return this.currentMessage.length > this.maxMessageChars;
+    },
     ...mapState('chat', [
       'messages',
       'notice',
@@ -158,7 +162,7 @@ export default {
     },
 
     sendMessage() {
-      if (!this.currentMessage || this.isBusy) {
+      if (!this.currentMessage || this.isBusy || this.isTooLong) {
         return;
       }
 
