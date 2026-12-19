@@ -34,6 +34,67 @@
   }
 }
 
+// X di chiusura in fondo a dx della barra delle schede (piu' grande di quella
+// delle singole chat)
+.chat-menu-x {
+  align-self: center;
+  margin: 0 -6px 8px auto;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(214, 224, 236, 0.72);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover {
+    color: $white;
+    background-color: $settings-seg-hover;
+  }
+
+  &:focus-visible {
+    outline: 1px solid rgba(255, 255, 255, 0.5);
+  }
+}
+
+// bordo trascinabile: solo su desktop, dove il drawer affianca la chat
+.chat-menu-resizer {
+  display: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -4px;
+  width: 8px;
+  cursor: col-resize;
+  z-index: 6;
+  touch-action: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 3px;
+    width: 2px;
+    background-color: transparent;
+    transition: background-color 0.15s ease-in-out;
+  }
+
+  &:hover::after,
+  &:focus-visible::after {
+    background-color: $chat-assistant-bg;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  @media (min-width: 1024px) {
+    display: block;
+  }
+}
+
 .chat-menu-tab {
   position: relative;
   min-height: 44px;

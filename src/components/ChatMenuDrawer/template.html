@@ -22,6 +22,15 @@
       >
         {{ $t(tab.labelKey) }}
       </button>
+
+      <button
+        type="button"
+        class="chat-menu-x"
+        :aria-label="$t('menu.close')"
+        @click="$emit('close')"
+      >
+        ✕
+      </button>
     </div>
 
     <div class="chat-menu-panel">
@@ -59,5 +68,16 @@
         {{ $t('menu.close') }}
       </button>
     </div>
+
+    <div
+      class="chat-menu-resizer"
+      role="separator"
+      aria-orientation="vertical"
+      tabindex="0"
+      :aria-label="$t('menu.resize')"
+      @pointerdown.prevent="startResize"
+      @keydown.left.prevent="$emit('resize', width() - KEY_STEP)"
+      @keydown.right.prevent="$emit('resize', width() + KEY_STEP)"
+    ></div>
   </aside>
 </transition>

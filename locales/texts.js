@@ -458,6 +458,13 @@ export const TEXTS = {
       de: 'Menü schließen',
       fr: 'Fermer le menu',
     },
+    resize: {
+      en: 'Resize menu',
+      it: 'Ridimensiona il menu',
+      es: 'Cambiar el tamaño del menú',
+      de: 'Menügröße ändern',
+      fr: 'Redimensionner le menu',
+    },
     tabsAria: {
       en: 'Menu sections',
       it: 'Sezioni del menu',

@@ -342,8 +342,8 @@
 @media (min-width: 1024px) {
   .chat-layout.has-menu {
     .chat-main {
-      flex: 0 0 61.8%;
-      max-width: 61.8%;
+      flex: 1 1 0;
+      min-width: 0;
     }
 
     // il cerchio fixed sta sopra il drawer: l'input riprende il suo spazio
@@ -353,8 +353,8 @@
 
     .chat-menu-drawer {
       position: relative;
-      width: 38.2%;
-      flex: 0 0 38.2%;
+      width: var(--menu-width, 360px);
+      flex: 0 0 var(--menu-width, 360px);
       height: 100vh;
     }
   }

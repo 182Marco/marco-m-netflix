@@ -14,6 +14,11 @@ const STICK_THRESHOLD = 80;
 // sotto questa larghezza il menu copre tutta la chat: parte chiuso
 const MOBILE_QUERY = '(max-width: 700px)';
 
+// menu laterale su desktop: larghezza iniziale e limiti del trascinamento (px)
+const MENU_DEFAULT_WIDTH = 360;
+const MENU_MIN_WIDTH = 280;
+const MENU_MAX_WIDTH = 640;
+
 const isMobileViewport = () =>
   typeof window !== 'undefined' &&
   Boolean(window.matchMedia) &&
@@ -36,6 +41,7 @@ export default {
       currentMessage: '',
       // la chat si apre con il menu aperto, tranne su mobile (ChatModal si rimonta a ogni apertura)
       isMenuOpen: !isMobileViewport(),
+      menuWidth: MENU_DEFAULT_WIDTH,
       // ogni apertura del menu parte dalla scheda "vecchie chat"
       menuTab: 'history',
       maxMessageChars: MAX_MESSAGE_CHARS,
@@ -135,6 +141,12 @@ export default {
       // nuovo contesto: preferenze ai default, schema gia' caricato
       this.restoreDefaults();
       this.startNewChat();
+    },
+
+    // larghezza del menu su desktop, tenuta fra un minimo e il 60% della finestra
+    resizeMenu(px) {
+      const max = Math.min(MENU_MAX_WIDTH, window.innerWidth * 0.6);
+      this.menuWidth = Math.round(Math.max(MENU_MIN_WIDTH, Math.min(px, max)));
     },
 
     closeMenu() {

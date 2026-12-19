@@ -6,7 +6,11 @@
     @toggle-menu="toggleMenu"
   />
 
-  <div class="chat-layout" :class="{ 'has-menu': isMenuOpen }">
+  <div
+    class="chat-layout"
+    :class="{ 'has-menu': isMenuOpen }"
+    :style="{ '--menu-width': `${menuWidth}px` }"
+  >
     <ChatMenuDrawer
       class="chat-menu-drawer"
       :open="isMenuOpen"
@@ -14,6 +18,7 @@
       :ready="isSettingsReady"
       @toggle="toggleMenu"
       @close="closeMenu"
+      @resize="resizeMenu"
       @default-click="restoreDefaults"
     >
       <template #history>
