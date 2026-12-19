@@ -126,15 +126,19 @@
     letter-spacing: 0.01em;
   }
 
+  // freccia disegnata in linea: chiusa = verso destra, aperta = verso il basso
   .chevron {
-    cursor: pointer;
-    flex: 0 0 16px;
-    width: 16px;
-    height: 16px;
-    opacity: 0.55;
-    transition: transform 0.3s ease-out, opacity 0.3s ease-out,
-      filter 0.3s ease-out;
-    filter: brightness(0) saturate(100%) invert(72%);
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    color: rgba(238, 245, 255, 0.6);
+    transform: rotate(0deg);
+    transition: transform 0.3s ease-out, color 0.3s ease-out;
 
     &.rotate {
       transform: rotate(90deg);
@@ -142,9 +146,7 @@
   }
 
   &:hover .chevron {
-    opacity: 1;
-    filter: grayscale(1) brightness(1.5);
-    filter: brightness(0) invert(1);
+    color: #fff;
   }
 }
 
