@@ -169,6 +169,29 @@ export default {
       this.forceStick = true;
       this.send(this.currentMessage);
       this.currentMessage = '';
+      this.$nextTick(this.fitInput);
+    },
+
+    // Invio invia, Maiusc+Invio va a capo (e non si invia durante la composizione IME)
+    onEnter(event) {
+      if (event.isComposing) {
+        return;
+      }
+
+      event.preventDefault();
+      this.sendMessage();
+    },
+
+    // il campo cresce con il testo fino a un massimo, poi scorre
+    fitInput() {
+      const el = this.$refs.input;
+
+      if (!el) {
+        return;
+      }
+
+      el.style.height = 'auto';
+      el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
     },
 
     focusInput() {

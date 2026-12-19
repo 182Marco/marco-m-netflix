@@ -177,11 +177,11 @@
 
       <div class="chat-input-fixed">
         <div class="chat-input-wrap">
-          <input
+          <textarea
             id="chatInput"
             ref="input"
             v-model.trim="currentMessage"
-            type="text"
+            rows="1"
             class="chat-input"
             :placeholder="
               $t(isMobile ? 'chat.placeholder.short' : 'chat.placeholder.full')
@@ -189,8 +189,9 @@
             :class="{ 'chat-input--too-long': isTooLong }"
             :aria-invalid="isTooLong"
             :disabled="isBusy"
-            @keyup.enter.prevent="sendMessage"
-          />
+            @keydown.enter.exact="onEnter"
+            @input="fitInput"
+          ></textarea>
           <span v-if="isTooLong" class="chat-too-long" role="alert">
             {{ $t('chat.tooLong') }} ({{ currentMessage.length }}/{{
             maxMessageChars }})

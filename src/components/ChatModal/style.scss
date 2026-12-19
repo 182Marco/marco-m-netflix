@@ -164,13 +164,21 @@
 
 .chat-input {
   height: 46px;
+  max-height: 140px;
+  resize: none;
+  font-family: inherit;
+  line-height: 24px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  box-sizing: border-box;
   font-size: 19px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 23px;
   background: #11161d;
   background-color: #263544;
   color: $white;
-  padding: 0 14px;
+  padding-left: 14px;
+  padding-right: 14px;
   margin-left: 15px;
   width: 100%;
 
